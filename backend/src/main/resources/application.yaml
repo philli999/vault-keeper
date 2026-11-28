@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: vault-keeper
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
