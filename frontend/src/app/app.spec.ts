@@ -46,6 +46,6 @@ describe('App', () => {
     httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
     httpMock.expectOne('/api/info').flush('Fehler', { status: 500, statusText: 'Server Error' });
     await fixture.whenStable();
-    expect(fixture.nativeElement.textContent).toContain('Error');
-  })
+    expect(fixture.nativeElement.textContent).toContain('Projektinfo konnte nicht geladen werden');
+  });
 });
