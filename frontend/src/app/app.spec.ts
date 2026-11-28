@@ -1,24 +1,33 @@
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { App } from './app';
 
 describe('App', () => {
+  let httpMock: HttpTestingController;
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-    })
-      .compileComponents();
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+    httpMock = TestBed.inject(HttpTestingController);
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
+  afterEach(() => httpMock.verify());
 
-  it('should render title', async () => {
+  it('zeigt den Status, wenn das Backend antwortet', async () => {
     const fixture = TestBed.createComponent(App);
+    httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, frontend');
+    expect(fixture.nativeElement.textContent).toContain('Backend: UP');
+  });
+
+  it('zeigt einen Hinweis, wenn das Backend nicht erreichbar ist', async () => {
+    const fixture = TestBed.createComponent(App);
+    httpMock.expectOne('/actuator/health')
+      .flush('Fehler', { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('Backend: nicht erreichbar');
   });
 });
