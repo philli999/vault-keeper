@@ -19,6 +19,7 @@ describe('App', () => {
   it('zeigt den Status, wenn das Backend antwortet', async () => {
     const fixture = TestBed.createComponent(App);
     httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
+    httpMock.expectOne('/api/info').flush({ name: 'Test', version: '1' });
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain('Backend: UP');
   });
@@ -27,7 +28,24 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     httpMock.expectOne('/actuator/health')
       .flush('Fehler', { status: 500, statusText: 'Server Error' });
+    httpMock.expectOne('/api/info').flush({ name: 'Test', version: '1' });
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain('Backend: nicht erreichbar');
   });
+
+  it('zeigt den Projektname und die Version korrekt an', async () => {
+    const fixture = TestBed.createComponent(App);
+    httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
+    httpMock.expectOne('/api/info').flush({ name: 'Test', version: '1' });
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('Projekt Name: Test, Version: 1');
+  });
+
+  it('zeigt einen Fehler an, wenn die Info nicht abrufbar ist', async () => {
+    const fixture = TestBed.createComponent(App);
+    httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
+    httpMock.expectOne('/api/info').flush('Fehler', { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('Error');
+  })
 });

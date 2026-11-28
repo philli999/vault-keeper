@@ -1,2 +1,11 @@
 <p>Backend: {{ backendStatus() }}</p>
+@if(backendInfo(); as info){
+  <p>Projekt Name: {{ info.name }}, Version: {{ info.version }}</p>
+}
+@else if(backendInfo() === undefined){
+  <p>noch keine Antwort</p>
+}
+@else {
+  <p>Error</p>
+}
 <router-outlet />

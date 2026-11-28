@@ -1,4 +1,4 @@
 package de.schoenrock.vaultkeeper.info;
 
-public record InfoRespone(String name, String version) {
+public record InfoResponse(String name, String version) {
 }
