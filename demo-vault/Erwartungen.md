@@ -1,0 +1,46 @@
+# Erwartungen an den Parser
+
+Für jede Notiz steht hier, was der Parser herauslesen soll. In Modul 2 wird jede Zeile zu einem Test.
+
+## Regeln für diese Tabelle
+
+- **Ausgehende Links** nennen das Linkziel genau so, wie es in der Datei steht, ohne Anzeigetext. `[[Die Aschegilde|Aschegilde]]` ergibt `Die Aschegilde`.
+- Ein Link auf eine Überschrift wird als `Ziel#Überschrift` notiert. Das Linkziel ist der Teil vor `#`.
+- Links aus der Frontmatter tragen ihr Feld in Klammern, z. B. `Die Aschegilde (faction)`. Links aus dem Text stehen ohne Klammern.
+- `→` zeigt, worauf ein Link nach dem Einlesen aller Notizen aufgelöst wird (Alias, andere Schreibweise). `→ unaufgelöst` heißt: Es gibt keine passende Notiz.
+- Kommt dasselbe Ziel an verschiedenen Stellen vor (Frontmatter und Text), wird es für jede Stelle einmal aufgeführt. Mehrfache Links im Text auf dasselbe Ziel zählen einmal.
+- Einbettungen wie `![[Karte von Dornbach.png]]` und Links in Codeblöcken sind keine Links.
+- **Tags** fassen Frontmatter und Text zusammen, ohne `#`.
+- **Kategorie** übernimmt den Wert aus `category`, auch einen unbekannten. Sie ist leer, wenn `category` fehlt oder die Frontmatter ungültig ist. Das Feld `type` ist bei Monstern die Kreaturenart und spielt für die Kategorie keine Rolle.
+- **Fehler / Warnungen:** Fehler bei ungültigem YAML. Warnungen bei fehlender `category` trotz Frontmatter, unbekannter Kategorie und einem Link-Feld, das keinen Link enthält. Kampfwerte (`ac`, `hp`, `cr`) stehen nicht in dieser Tabelle, sie werden in Modul 2 eigens getestet.
+- `–` heißt: nichts.
+
+## Tabelle
+
+| Datei | Kategorie | Ausgehende Links | Tags | Fehler / Warnungen |
+| --- | --- | --- | --- | --- |
+| `NPCs/Dimly Eisenhand.md` | npc | Kalibrum, Aschewald | händler | Warnung: `location` ist kein Link |
+| `NPCs/Elsa Brandt.md` | npc | Die Stadtwache (faction), Dornbach (location), Harbin Oster | – | – |
+| `NPCs/Harbin Oster.md` | npc | Haus des Dorfvorstehers | mysterium | – |
+| `NPCs/Mira Eisenhand.md` | npc | Zum Rostigen Kessel (location), Zum Rostigen Kessel, Die Aschegilde | informantin | – |
+| `NPCs/Mira Kuhnis.md` | npc | Der Verlorene Turm (location) → unaufgelöst, Varek der Graue, Taran Lamoth, Die Aschegilde | – | – |
+| `NPCs/Taran Lamoth.md` | npc | Die Aschegilde (faction), Zum Rostigen Kessel (location), Goblin (statblock), Varek der Graue, Der Verlorene Turm → unaufgelöst | – | – |
+| `NPCs/Varek der Graue.md` | npc | Die Aschegilde (faction), Der Verlorene Turm (location) → unaufgelöst, Dornbach | boss, akt-1 | – |
+| `Monster/Aschewolf.md` | monster | Aschewald | eigenbau | – |
+| `Monster/Goblin.md` | monster | – | – | – |
+| `Orte/Alte Mine.md` | location | Aschewald (parent), Schlüssel zur Mine, Die Aschegilde | akt-1 | – |
+| `Orte/Aschewald.md` | location | dornbach → Dornbach, Kalibrum, Alte Mine | gefährlich | – |
+| `Orte/Dornbach.md` | location | – | – | – |
+| `Orte/Haus des Dorfvorstehers.md` | location | Dornbach (parent), Harbin Oster, Schlüssel zur Mine | – | – |
+| `Orte/Zum Rostigen Kessel.md` | location | Dornbach (parent), Dornbach, Mira Eisenhand, Taran Lamoth | sicherer-ort | – |
+| `Fraktionen/Die Aschegilde.md` | faction | Varek der Graue (leader), Der Verlorene Turm (headquarters) → unaufgelöst, Dornbach, Alte Mine, Varek der Graue, Taran Lamoth | akt-1 | – |
+| `Fraktionen/Die Stadtwache.md` | faction | Elsa Brandt (leader), Dornbach (headquarters), Harbin Oster | – | – |
+| `Gegenstände/Kalibrum.md` | item | Aschewald, Dimly Eisenhand | artefakt, legende | – |
+| `Gegenstände/Schlüssel zur Mine.md` | item | Harbin Oster (owner), Alte Mine, Haus des Dorfvorstehers#Arbeitszimmer | hinweis | – |
+| `Sessions/Session 01.md` | session | Mira Eisenhand (npcs), Der Graue (npcs) → Varek der Graue, Zum Rostigen Kessel (locations), Dornbach#Geschichte | hinweis | – |
+| `Sessions/Session 02.md` | session | Elsa Brandt (npcs), Harbin Oster (npcs), Dimly Eisenhand (npcs), Haus des Dorfvorstehers (locations), Dornbach (locations), Hauptfrau Brandt → Elsa Brandt, Harbin Oster, Schlüssel zur Mine, Kalibrum | hinweis | – |
+| `Sessions/Session 03.md` | session | Taran Lamoth (npcs), Mira Kuhnis (npcs), Aschewald (locations), Alte Mine (locations), Taran Lamoth, Aschewald, Alte Mine, Die Aschegilde#Ziele, Mira Kuhnis | hinweis, akt-1 | – |
+| `Sonstiges/Gerüchte.md` | – | Aschewald, Zum Rostigen Kessel, Varek der Graue | – | – |
+| `Sonstiges/Göttin der Asche.md` | deity | Die Aschegilde | – | Warnung: unbekannte Kategorie `deity` |
+| `Sonstiges/Kaputt.md` | – | – | – | Fehler: YAML ungültig |
+| `Sonstiges/Leer.md` | – | – | – | – |
