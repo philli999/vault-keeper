@@ -11,4 +11,3 @@ vaultkeeper:
   info:
     name: Vault Keeper
     version: '@project.version@'
-    
