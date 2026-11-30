@@ -7,6 +7,8 @@ import org.yaml.snakeyaml.error.MarkedYAMLException;
 import org.yaml.snakeyaml.error.YAMLException;
 
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class NoteParser {
 
@@ -20,6 +22,10 @@ public class NoteParser {
      * Byte Order Mark, den manche Windows-Editoren an den Dateianfang schreiben.
      */
     private static final String BOM = "\uFEFF";
+
+    private static final Pattern WIKILINK = Pattern.compile(
+            "(?<embed>!)?\\[\\[(?<target>[^]|#]+)(?:#(?<heading>[^]|]+))?(?:\\|(?<display>[^]]+))?]]");
+
 
     /**
      * Ergebnis des Abtrennens: Frontmatter-Text und restlicher Text der Notiz.
@@ -37,6 +43,9 @@ public class NoteParser {
     private record YamlResult(Map<String, Object> fields, boolean valid) {
     }
 
+    private record TextLinks(List<WikiLink> links, List<String> embeds) {
+    }
+
     public ParsedNote parse(String path, String content) {
         if (content.startsWith(BOM)) {
             content = content.substring(BOM.length());
@@ -48,8 +57,10 @@ public class NoteParser {
         YamlResult yaml = readYaml(split.frontmatter(), issues);
         String category = categoryFrom(yaml.fields(), split.hasFrontmatter() && yaml.valid(), issues);
 
+        TextLinks scannedLinks = scanForLinks(split.body());
+
         return new ParsedNote(path, title, category, yaml.fields(), split.body(),
-                List.of(), List.of(), Set.of(), List.of(), issues);
+                scannedLinks.links(), scannedLinks.embeds(), Set.of(), List.of(), issues);
     }
 
     private String titleFrom(String path) {
@@ -134,5 +145,29 @@ public class NoteParser {
             return "YAML ungültig in Zeile " + lineInFile;
         }
         return "YAML ungültig";
+    }
+
+    private TextLinks scanForLinks(String text) {
+        Map<String, WikiLink> links = new LinkedHashMap<>();
+        List<String> embeds = new ArrayList<>();
+
+        Matcher m = WIKILINK.matcher(text);
+        while (m.find()) {
+            String target = m.group("target").trim();
+            if (m.group("embed") != null) {
+                embeds.add(target);
+            } else {
+                links.putIfAbsent(target, new WikiLink(
+                        target,
+                        trimOrNull(m.group("heading")),
+                        trimOrNull(m.group("display")),
+                        null));          // null, weil der Link im Text steht
+            }
+        }
+        return new TextLinks(List.copyOf(links.values()), embeds);
+    }
+
+    private static String trimOrNull(String s) {
+        return s == null ? null : s.trim();
     }
 }
