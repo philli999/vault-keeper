@@ -37,7 +37,7 @@ Gelten für die Kategorien `monster` und `npc`. Die Felder sind flach, also dire
 | `npc` | `faction` | Link | gehört zu |
 | `npc` | `statblock` | Link auf ein `monster` | übernimmt dessen Kampfwerte |
 | `npc` | `ac`, `hp`, `cr` | siehe Kampfwerte | eigene Werte oder Abweichung von `statblock` |
-| `monster` | `type` | Text, evtl. mit Untertyp | Kreaturenart aus dem Import, z. B. `humanoid`, `beast`, `fiend (demon)` |
+| `monster` | `creature_type` | `beast`, `humanoid`, `fiend` usw. | Kreaturenart |
 | `monster` | `size` | `tiny`, `small`, `medium`, `large`, `huge`, `gargantuan` | Größenkategorie |
 | `monster` | `ac`, `hp`, `cr` | siehe Kampfwerte | Werte der Vorlage |
 | `location` | `kind` | Text | `village`, `tavern`, `forest`, `dungeon` usw. |
@@ -86,11 +86,19 @@ Jede Entscheidung mit Problem, Entscheidung und Folgen.
 
 ## E5: `category` statt `type`
 
-- **Problem:** Der Monster-Import aus 5etools nutzt bereits ein Feld `type` für die Kreaturenart, etwa `humanoid` oder `fiend (demon)`. Unser Feld `type` für die Art der Notiz hätte damit zwei Bedeutungen gehabt. Bei Gegenständen ist dieselbe Kollision zu erwarten.
-- **Entscheidung:** Die Art der Notiz steht in `category`. `type` bleibt dem Import vorbehalten und bedeutet bei Monstern die Kreaturenart.
-- **Folgen:** Importierte Notizen können unverändert übernommen werden, es muss nur `category` ergänzt werden. Der Parser liest die Art der Notiz aus `category` und darf bei `type` nicht abstürzen, egal ob dort Text oder ein verschachteltes Objekt steht. Vor neuen eigenen Feldnamen wird geprüft, ob sie in einem Importformat schon vorkommen.
+- **Problem:** Das Kompendium aus dem 5etools-Converter nutzt `type` für die Kreaturenart, etwa `beast` oder `fiend (demon)`. Übernehmen Obsidian-Templates Felder von dort, hätte `type` je nach Notiz zwei Bedeutungen.
+- **Entscheidung:** Die Art der Notiz steht in `category`, die Kreaturenart eines Monsters in `creature_type`. `type` wird in eigenen Notizen nicht verwendet.
+- **Folgen:** Jedes Feld hat genau eine Bedeutung. Vor neuen eigenen Feldnamen wird geprüft, ob sie in einem Importformat schon vorkommen.
+
+## E6: Kompendium nur als Referenz
+
+- **Problem:** Importierte Notizen aus 5etools liegen im Ordner `z_compendium`. Sie haben ein fremdes Format und keine `category`. Eigene Notizen werden über Obsidian-Templates daraus erstellt, ergänzt und übersetzt.
+- **Entscheidung:** Vault Keeper liest nur eigene Notizen. `z_compendium` wird beim Einlesen übersprungen, genau wie `.obsidian`. Die Liste der ignorierten Ordner ist konfigurierbar.
+- **Folgen:** Die Konvention gilt nur für eigene Notizen, das Format bestimmen die Templates. Links von eigenen Notizen ins Kompendium sind unaufgelöst.
 
 # Offene Fragen
 
+- **Links ins Kompendium:** Statt sie nur als unaufgelöst zu markieren, könnte der Parser die Dateinamen in `z_compendium` erfassen, ohne die Notizen zu parsen. Die Oberfläche könnte dann „Verweis auf das Kompendium“ anzeigen.
+- **Werte aus dem Kompendium übernehmen:** Mit der header-Vorlage des Converters stehen die Kampfwerte in der Frontmatter. Ein Templater-Template könnte sie dann beim Anlegen einer eigenen Notiz automatisch übernehmen.
 - **Seltenheit von Gegenständen:** Ausrüstung und magische Gegenstände sollen später über ein Feld `rarity` unterschieden werden, wie in D&D. Wird ergänzt, sobald es gebraucht wird.
 - **Feldnamen beim Import:** Vor dem ersten Import aus 5etools prüfen, ob die Kampfwerte dort genau `ac`, `hp` und `cr` heißen, und die Konvention gegebenenfalls anpassen.

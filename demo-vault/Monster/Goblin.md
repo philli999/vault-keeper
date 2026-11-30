@@ -1,6 +1,6 @@
 ---
 category: monster
-type: humanoid
+creature_type: humanoid
 size: small
 ac: 15
 hp: 7

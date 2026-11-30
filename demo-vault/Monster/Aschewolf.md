@@ -1,6 +1,6 @@
 ---
 category: monster
-type: beast
+creature_type: beast
 size: medium
 ac: 13
 hp: 18
@@ -10,3 +10,5 @@ tags: [eigenbau]
 # Aschewolf
 
 Grauer Wolf mit glimmenden Augen, der nur im [[Aschewald]] vorkommt. Sein Biss hinterlässt Brandspuren.
+
+Abgewandelt vom [[Wolf (XMM)]] aus dem Kompendium.
