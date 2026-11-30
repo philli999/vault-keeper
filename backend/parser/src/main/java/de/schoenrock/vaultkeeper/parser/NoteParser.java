@@ -10,61 +10,45 @@ import java.util.*;
 
 public class NoteParser {
 
-    /** Kategorien laut README des Demo-Vaults. */
+    /**
+     * Kategorien laut README des Demo-Vaults.
+     */
     private static final Set<String> KNOWN_CATEGORIES =
             Set.of("npc", "monster", "location", "faction", "session", "item");
 
-    /** Byte Order Mark, den manche Windows-Editoren an den Dateianfang schreiben. */
-    private static final String BOM = "﻿";
+    /**
+     * Byte Order Mark, den manche Windows-Editoren an den Dateianfang schreiben.
+     */
+    private static final String BOM = "\uFEFF";
+
+    /**
+     * Ergebnis des Abtrennens: Frontmatter-Text und restlicher Text der Notiz.
+     */
+    private record Split(boolean hasFrontmatter, String frontmatter, String body) {
+
+        static Split withoutFrontmatter(String body) {
+            return new Split(false, "", body);
+        }
+    }
+
+    /**
+     * Ergebnis des YAML-Lesens: die Felder und ob das YAML gültig war.
+     */
+    private record YamlResult(Map<String, Object> fields, boolean valid) {
+    }
 
     public ParsedNote parse(String path, String content) {
         if (content.startsWith(BOM)) {
             content = content.substring(BOM.length());
         }
 
-        String title = titleFrom(path);
-        List<String> contentList = content.lines().toList();
-        boolean hasFrontmatter = false;
-        String frontmatterText = "";
-        Map<String, Object> frontmatter = new LinkedHashMap<>();
-        String body = String.join("\n", contentList);
         List<ParseIssue> issues = new ArrayList<>();
+        String title = titleFrom(path);
+        Split split = split(content.lines().toList());
+        YamlResult yaml = readYaml(split.frontmatter(), issues);
+        String category = categoryFrom(yaml.fields(), split.hasFrontmatter() && yaml.valid(), issues);
 
-        if (!contentList.isEmpty() && contentList.getFirst().equals("---")) {
-            for (int i = 1; i < contentList.size(); i++) {
-                if (contentList.get(i).equals("---")) {
-                    hasFrontmatter = true;
-                    frontmatterText = String.join("\n", contentList.subList(1, i));
-                    body = String.join("\n", contentList.subList(i + 1, contentList.size()));
-                    break;
-                }
-            }
-        }
-
-        boolean yamlValid = true;
-        if (!frontmatterText.isBlank()) {
-            var yaml = new Yaml(new SafeConstructor(new LoaderOptions()));
-            Object data;
-            try {
-                data = yaml.load(frontmatterText);
-            } catch (YAMLException e) {
-                issues.add(new ParseIssue(Severity.ERROR, yamlErrorMessage(e)));
-                yamlValid = false;
-                data = null;
-            }
-
-            if (data instanceof Map<?, ?> map) {
-                for (var entry : map.entrySet()) {
-                    frontmatter.put(String.valueOf(entry.getKey()), entry.getValue());
-                }
-            } else if (data != null) {
-                issues.add(new ParseIssue(Severity.WARNING, "Frontmatter enthält keine Felder"));
-            }
-        }
-
-        String category = categoryFrom(frontmatter, hasFrontmatter && yamlValid, issues);
-
-        return new ParsedNote(path, title, category, frontmatter, body,
+        return new ParsedNote(path, title, category, yaml.fields(), split.body(),
                 List.of(), List.of(), Set.of(), List.of(), issues);
     }
 
@@ -76,12 +60,59 @@ public class NoteParser {
     }
 
     /**
+     * Trennt die Frontmatter ab. Sie beginnt mit der ersten Zeile "---" und endet
+     * an der nächsten Zeile "---". Fehlt eine davon, ist alles Text.
+     */
+    private Split split(List<String> lines) {
+        String all = String.join("\n", lines);
+        if (lines.isEmpty() || !lines.getFirst().equals("---")) {
+            return Split.withoutFrontmatter(all);
+        }
+        for (int i = 1; i < lines.size(); i++) {
+            if (lines.get(i).equals("---")) {
+                return new Split(true,
+                        String.join("\n", lines.subList(1, i)),
+                        String.join("\n", lines.subList(i + 1, lines.size())));
+            }
+        }
+        return Split.withoutFrontmatter(all);
+    }
+
+    /**
+     * Liest den Frontmatter-Text als YAML. Schlüssel werden in Text umgewandelt,
+     * weil YAML auch Zahlen oder Wahrheitswerte als Schlüssel erlaubt.
+     */
+    private YamlResult readYaml(String text, List<ParseIssue> issues) {
+        Map<String, Object> fields = new LinkedHashMap<>();
+        if (text.isBlank()) {
+            return new YamlResult(fields, true);
+        }
+
+        Object data;
+        try {
+            // Yaml ist nicht threadsicher, deshalb ein neues Objekt pro Aufruf
+            data = new Yaml(new SafeConstructor(new LoaderOptions())).load(text);
+        } catch (YAMLException e) {
+            issues.add(new ParseIssue(Severity.ERROR, yamlErrorMessage(e)));
+            return new YamlResult(fields, false);
+        }
+
+        if (data instanceof Map<?, ?> map) {
+            for (var entry : map.entrySet()) {
+                fields.put(String.valueOf(entry.getKey()), entry.getValue());
+            }
+        } else if (data != null) {
+            issues.add(new ParseIssue(Severity.WARNING, "Frontmatter enthält keine Felder"));
+        }
+        return new YamlResult(fields, true);
+    }
+
+    /**
      * Liest die Kategorie. Warnungen gibt es nur, wenn eine gültige Frontmatter da ist:
      * Notizen ganz ohne Frontmatter sind erlaubt, bei kaputtem YAML gibt es schon einen Fehler.
      */
     private String categoryFrom(Map<String, Object> frontmatter, boolean checkCategory, List<ParseIssue> issues) {
-        Object value = frontmatter.get("category");
-        String category = value instanceof String s ? s : null;
+        String category = frontmatter.get("category") instanceof String s ? s : null;
 
         if (checkCategory) {
             if (category == null) {
@@ -93,7 +124,9 @@ public class NoteParser {
         return category;
     }
 
-    /** Kurze Meldung mit der Zeilennummer, wie sie in Obsidian zu sehen ist. */
+    /**
+     * Kurze Meldung mit der Zeilennummer, wie sie in Obsidian zu sehen ist.
+     */
     private String yamlErrorMessage(YAMLException e) {
         if (e instanceof MarkedYAMLException m && m.getProblemMark() != null) {
             // getLine() zählt ab 0 im Frontmatter-Text, davor steht in der Datei noch die Zeile ---
