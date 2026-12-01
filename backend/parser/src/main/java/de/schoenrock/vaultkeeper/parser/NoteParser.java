@@ -28,6 +28,10 @@ public class NoteParser {
 
     private static final Pattern INLINE_CODE = Pattern.compile("`[^`]*`");
 
+    private static final Set<String> LINK_FIELDS = Set.of(
+            "location", "faction", "parent", "leader", "headquarters",
+            "owner", "statblock", "npcs", "locations");
+
     /**
      * Ergebnis des Abtrennens: Frontmatter-Text und restlicher Text der Notiz.
      */
@@ -60,14 +64,14 @@ public class NoteParser {
         Split split = split(content.lines().toList());
         YamlResult yaml = readYaml(split.frontmatter(), issues);
         String category = categoryFrom(yaml.fields(), split.hasFrontmatter() && yaml.valid(), issues);
-
+        List<WikiLink> links = new ArrayList<>(frontmatterLinks(yaml.fields(), issues));
         CodeExtract code = separateCodeFromText(split.body());
 
         TextLinks scannedLinks = scanForLinks(code.textWithoutCode());
-
+        links.addAll(scannedLinks.links());
 
         return new ParsedNote(path, title, category, yaml.fields(), split.body(),
-                scannedLinks.links(), scannedLinks.embeds(), Set.of(), code.codeBlocks(), issues);
+                links, scannedLinks.embeds(), Set.of(), code.codeBlocks(), issues);
     }
 
     private String titleFrom(String path) {
@@ -164,14 +168,68 @@ public class NoteParser {
             if (m.group("embed") != null) {
                 embeds.add(target);
             } else {
-                links.putIfAbsent(target, new WikiLink(
-                        target,
-                        blankToNull(m.group("heading")),
-                        blankToNull(m.group("display")),
-                        null));          // null, weil der Link im Text steht
+                links.putIfAbsent(target, toWikiLink(m,null));          // null, weil der Link im Text steht
             }
         }
         return new TextLinks(List.copyOf(links.values()), embeds);
+    }
+
+    /** Liefert alle Links aus den Link-Feldern, Warnungen landen in issues. */
+    private static List<WikiLink> frontmatterLinks(Map<String, Object> fields, List<ParseIssue> issues){
+        List<WikiLink> links = new ArrayList<>();
+
+        for (var entry : fields.entrySet()) {
+            if (!LINK_FIELDS.contains(entry.getKey())) {
+                continue;
+            }
+            switch (entry.getValue()) {
+                case null -> { }                       // Feld fehlt oder ist leer
+                case List<?> list -> {
+                    for(Object element : list){
+                        readLinkValue(element, entry.getKey(), links, issues);
+                    }
+                }
+                default -> readLinkValue(entry.getValue(), entry.getKey(), links, issues);
+            }
+
+
+        }
+        return links;
+    }
+
+    private static void readLinkValue(Object value, String field,
+                                      List<WikiLink> links, List<ParseIssue> issues) {
+        switch (value) {
+            case String s -> {
+                Matcher m = WIKILINK.matcher(s.strip());
+
+                if(m.matches()){
+                    if(m.group("embed") != null){
+                        issues.add(new ParseIssue(Severity.WARNING,"Link in " + field + " ist ein Embed: " + s));
+                    }
+                    else{
+                        links.add(toWikiLink(m,field));
+                    }
+
+                }
+                else{
+                    issues.add(new ParseIssue(Severity.WARNING,"Feld " + field + " enthält keinen Link: " + s));
+                }
+            }
+            case List<?> nested -> issues.add(new ParseIssue(Severity.WARNING,
+                    "Link in " + field + " steht nicht in Anführungszeichen: " + nested));
+            case null -> { }
+            default -> issues.add(new ParseIssue(Severity.WARNING,
+                    "Feld " + field + " enthält keinen Link: " + value));
+        }
+    }
+
+    private static WikiLink toWikiLink(Matcher m, String field) {
+        return new WikiLink(
+                m.group("target").strip(),
+                blankToNull(m.group("heading")),
+                blankToNull(m.group("display")),
+                field);
     }
 
     private CodeExtract separateCodeFromText(String body) {

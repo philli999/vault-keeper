@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 class NoteParserTest {
 
@@ -331,6 +332,195 @@ class NoteParserTest {
             assertThat(note.links())
                     .extracting(WikiLink::target)
                     .containsExactly("Dornbach");
+        }
+    }
+
+    @Nested
+    class LinksInFrontmatter {
+
+        @Test
+        void einzelnerLinkBekommtSeinFeld() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: npc
+                    faction: "[[Die Aschegilde]]"
+                    ---
+                    """);
+
+            assertThat(note.links()).containsExactly(new WikiLink("Die Aschegilde", null, null, "faction"));
+            assertThat(note.issues()).isEmpty();
+        }
+
+        @Test
+        void listeErgibtEinenLinkProEintrag() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: session
+                    npcs: ["[[Mira Eisenhand]]", "[[Der Graue]]"]
+                    ---
+                    """);
+
+            assertThat(note.links()).containsExactly(
+                    new WikiLink("Mira Eisenhand", null, null, "npcs"),
+                    new WikiLink("Der Graue", null, null, "npcs"));
+        }
+
+        @Test
+        void listeMitBindestrichenGehtGenauso() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: session
+                    npcs:
+                      - "[[Mira Eisenhand]]"
+                      - '[[Der Graue]]'
+                    ---
+                    """);
+
+            assertThat(note.links()).extracting(WikiLink::target)
+                    .containsExactly("Mira Eisenhand", "Der Graue");
+        }
+
+        @Test
+        void linkMitUeberschriftUndAnzeigetext() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: npc
+                    location: "[[Dornbach#Geschichte|das Dorf]]"
+                    ---
+                    """);
+
+            assertThat(note.links()).containsExactly(new WikiLink("Dornbach", "Geschichte", "das Dorf", "location"));
+        }
+
+        @Test
+        void leerzeichenUmDenLinkStoerenNicht() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: npc
+                    location: "  [[Dornbach]]  "
+                    ---
+                    """);
+
+            assertThat(note.links()).containsExactly(new WikiLink("Dornbach", null, null, "location"));
+        }
+
+        @Test
+        void textStattLinkGibtWarnung() {
+            var note = parser.parse("NPCs/Dimly Eisenhand.md", """
+                    ---
+                    category: npc
+                    location: Schmiede
+                    ---
+                    """);
+
+            assertThat(note.links()).isEmpty();
+            assertThat(note.issues()).singleElement().satisfies(issue -> {
+                assertThat(issue.severity()).isEqualTo(Severity.WARNING);
+                assertThat(issue.message()).contains("location", "Schmiede");
+            });
+        }
+
+        @Test
+        void linkOhneAnfuehrungszeichenGibtWarnung() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: npc
+                    location: [[Dornbach]]
+                    ---
+                    """);
+
+            assertThat(note.links()).isEmpty();
+            assertThat(note.issues()).singleElement().satisfies(issue -> {
+                assertThat(issue.severity()).isEqualTo(Severity.WARNING);
+                assertThat(issue.message()).contains("Anführungszeichen");
+            });
+        }
+
+        @Test
+        void leereVerschachtelteListeStuerztNichtAb() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: npc
+                    location: [[]]
+                    ---
+                    """);
+
+            assertThat(note.links()).isEmpty();
+            assertThat(note.issues()).extracting(ParseIssue::severity).containsExactly(Severity.WARNING);
+        }
+
+        @Test
+        void einbettungImLinkFeldGibtWarnung() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: location
+                    parent: "![[Karte.png]]"
+                    ---
+                    """);
+
+            assertThat(note.links()).isEmpty();
+            assertThat(note.embeds()).isEmpty();
+            assertThat(note.issues()).extracting(ParseIssue::severity).containsExactly(Severity.WARNING);
+        }
+
+        @Test
+        void zahlImLinkFeldGibtWarnung() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: npc
+                    location: 5
+                    ---
+                    """);
+
+            assertThat(note.links()).isEmpty();
+            assertThat(note.issues()).extracting(ParseIssue::severity).containsExactly(Severity.WARNING);
+        }
+
+        @Test
+        void leeresLinkFeldWirdIgnoriert() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: npc
+                    faction: null
+                    location:
+                    ---
+                    """);
+
+            assertThat(note.links()).isEmpty();
+            assertThat(note.issues()).isEmpty();
+        }
+
+        @Test
+        void linkInUnbekanntemFeldWirdIgnoriert() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: npc
+                    rivale: "[[Varek der Graue]]"
+                    ---
+                    """);
+
+            assertThat(note.links()).isEmpty();
+            assertThat(note.issues()).isEmpty();
+        }
+
+        @Test
+        void frontmatterLinksKommenZuerstInDateireihenfolge() {
+            var note = parser.parse("NPCs/Varek der Graue.md", """
+                    ---
+                    category: npc
+                    location: "[[Der Verlorene Turm]]"
+                    faction: "[[Die Aschegilde]]"
+                    ---
+                    Ehemaliger Stadtmagier von [[Dornbach]] und Kopf der [[Die Aschegilde]].
+                    """);
+
+            assertThat(note.links())
+                    .extracting(WikiLink::target, WikiLink::field)
+                    .containsExactly(
+                            tuple("Der Verlorene Turm", "location"),
+                            tuple("Die Aschegilde", "faction"),
+                            tuple("Dornbach", null),
+                            tuple("Die Aschegilde", null));
         }
     }
 }
