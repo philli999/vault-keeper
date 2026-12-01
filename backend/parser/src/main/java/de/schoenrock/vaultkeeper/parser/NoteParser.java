@@ -26,6 +26,7 @@ public class NoteParser {
     private static final Pattern WIKILINK = Pattern.compile(
             "(?<embed>!)?\\[\\[(?<target>[^]|#]+)(?:#(?<heading>[^]|]+))?(?:\\|(?<display>[^]]+))?]]");
 
+    private static final Pattern INLINE_CODE = Pattern.compile("`[^`]*`");
 
     /**
      * Ergebnis des Abtrennens: Frontmatter-Text und restlicher Text der Notiz.
@@ -203,8 +204,13 @@ public class NoteParser {
         if (fence != null) {
             codeBlocks.add(new CodeBlock(language, String.join("\n", codeLines)));
         }
+        String text = withoutInlineCode(String.join("\n", textLines));
 
-        return new CodeExtract(String.join("\n", textLines), codeBlocks);
+        return new CodeExtract(text, codeBlocks);
+    }
+
+    private static String withoutInlineCode(String text) {
+        return INLINE_CODE.matcher(text).replaceAll(" ");
     }
 
     /**

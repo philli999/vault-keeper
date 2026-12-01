@@ -323,5 +323,14 @@ class NoteParserTest {
             assertThat(note.body()).contains("Code");
 
         }
+
+        @Test
+        void ignoriertLinksInInlineCode() {
+            var note = parser.parse("Test.md", "Schreib `[[Kein Link]]` oder [[Dornbach]]");
+
+            assertThat(note.links())
+                    .extracting(WikiLink::target)
+                    .containsExactly("Dornbach");
+        }
     }
 }
