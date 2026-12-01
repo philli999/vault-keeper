@@ -26,6 +26,14 @@ public class NoteParser {
     private static final Pattern WIKILINK = Pattern.compile(
             "(?<embed>!)?\\[\\[(?<target>[^]|#]+)(?:#(?<heading>[^]|]+))?(?:\\|(?<display>[^]]+))?]]");
 
+    private static final Pattern TAG = Pattern.compile(
+            "(?<![\\p{L}\\p{N}_#/\\[])#(?<tag>[\\p{L}\\p{N}_/-]+)");
+
+    /**
+     * Zeichen, aus denen ein Tag bestehen darf, ohne die Raute.
+     */
+    private static final Pattern TAG_NAME = Pattern.compile("[\\p{L}\\p{N}_/-]+");
+
     private static final Pattern INLINE_CODE = Pattern.compile("`[^`]*`");
 
     private static final Set<String> LINK_FIELDS = Set.of(
@@ -70,8 +78,11 @@ public class NoteParser {
         TextLinks scannedLinks = scanForLinks(code.textWithoutCode());
         links.addAll(scannedLinks.links());
 
+        Set<String> tags = new LinkedHashSet<>(frontmatterTags(yaml.fields().get("tags"), issues));
+        tags.addAll(textTags(code.textWithoutCode()));
+
         return new ParsedNote(path, title, category, yaml.fields(), split.body(),
-                links, scannedLinks.embeds(), Set.of(), code.codeBlocks(), issues);
+                links, scannedLinks.embeds(), tags, code.codeBlocks(), issues);
     }
 
     private String titleFrom(String path) {
@@ -164,18 +175,20 @@ public class NoteParser {
 
         Matcher m = WIKILINK.matcher(text);
         while (m.find()) {
-            String target = m.group("target").trim();
+            WikiLink link = toWikiLink(m, null);   // null, weil der Link im Text steht
             if (m.group("embed") != null) {
-                embeds.add(target);
+                embeds.add(link.target());
             } else {
-                links.putIfAbsent(target, toWikiLink(m,null));          // null, weil der Link im Text steht
+                links.putIfAbsent(link.target(), link);
             }
         }
         return new TextLinks(List.copyOf(links.values()), embeds);
     }
 
-    /** Liefert alle Links aus den Link-Feldern, Warnungen landen in issues. */
-    private static List<WikiLink> frontmatterLinks(Map<String, Object> fields, List<ParseIssue> issues){
+    /**
+     * Liefert alle Links aus den Link-Feldern, Warnungen landen in issues.
+     */
+    private static List<WikiLink> frontmatterLinks(Map<String, Object> fields, List<ParseIssue> issues) {
         List<WikiLink> links = new ArrayList<>();
 
         for (var entry : fields.entrySet()) {
@@ -183,16 +196,14 @@ public class NoteParser {
                 continue;
             }
             switch (entry.getValue()) {
-                case null -> { }                       // Feld fehlt oder ist leer
+                case null -> { }   // Feld ist leer
                 case List<?> list -> {
-                    for(Object element : list){
+                    for (Object element : list) {
                         readLinkValue(element, entry.getKey(), links, issues);
                     }
                 }
                 default -> readLinkValue(entry.getValue(), entry.getKey(), links, issues);
             }
-
-
         }
         return links;
     }
@@ -203,22 +214,21 @@ public class NoteParser {
             case String s -> {
                 Matcher m = WIKILINK.matcher(s.strip());
 
-                if(m.matches()){
-                    if(m.group("embed") != null){
-                        issues.add(new ParseIssue(Severity.WARNING,"Link in " + field + " ist ein Embed: " + s));
-                    }
-                    else{
-                        links.add(toWikiLink(m,field));
+                if (m.matches()) {
+                    if (m.group("embed") != null) {
+                        issues.add(new ParseIssue(Severity.WARNING, "Link in " + field + " ist ein Embed: " + s));
+                    } else {
+                        links.add(toWikiLink(m, field));
                     }
 
-                }
-                else{
-                    issues.add(new ParseIssue(Severity.WARNING,"Feld " + field + " enthält keinen Link: " + s));
+                } else {
+                    issues.add(new ParseIssue(Severity.WARNING, "Feld " + field + " enthält keinen Link: " + s));
                 }
             }
             case List<?> nested -> issues.add(new ParseIssue(Severity.WARNING,
                     "Link in " + field + " steht nicht in Anführungszeichen: " + nested));
-            case null -> { }
+            case null -> {
+            }
             default -> issues.add(new ParseIssue(Severity.WARNING,
                     "Feld " + field + " enthält keinen Link: " + value));
         }
@@ -265,6 +275,80 @@ public class NoteParser {
         String text = withoutInlineCode(String.join("\n", textLines));
 
         return new CodeExtract(text, codeBlocks);
+    }
+
+    /**
+     * Liefert die Tags aus dem Text. Links werden vorher entfernt, damit ein Anzeigetext
+     * wie [[A|Team #rot]] keinen Tag erzeugt.
+     */
+    private static Set<String> textTags(String textWithoutCode) {
+        String text = WIKILINK.matcher(textWithoutCode).replaceAll(" ");
+        Set<String> tags = new LinkedHashSet<>();
+        Matcher m = TAG.matcher(text);
+
+        while (m.find()) {
+            String tag = normalizeTag(m.group("tag"));
+            if (tag != null) {   // z. B. #1 ist kein Tag
+                tags.add(tag);
+            }
+        }
+        return tags;
+    }
+
+    /**
+     * Liefert die Tags aus dem Feld tags, Warnungen landen in issues.
+     */
+    private static Set<String> frontmatterTags(Object value, List<ParseIssue> issues) {
+        Set<String> tags = new LinkedHashSet<>();
+        switch (value) {
+            case null -> { }
+            case List<?> list -> {
+                for (Object element : list) {
+                    readTagValue(element, tags, issues);
+                }
+            }
+            default -> readTagValue(value, tags, issues);
+        }
+        return tags;
+    }
+
+    private static void readTagValue(Object value, Set<String> tags, List<ParseIssue> issues) {
+        String raw = switch (value) {
+            case null -> null;
+            case String s -> s;
+            case Number n -> n.toString();     // tags: [2026] liefert eine Zahl
+            default -> null;
+        };
+        if (raw == null) {
+            if (value != null) {
+                issues.add(new ParseIssue(Severity.WARNING, "Ungültiger Tag in der Frontmatter: " + value));
+            }
+            return;
+        }
+        String tag = normalizeTag(raw);
+        if (tag == null) {
+            issues.add(new ParseIssue(Severity.WARNING, "Ungültiger Tag in der Frontmatter: " + raw));
+        } else {
+            tags.add(tag);
+        }
+    }
+
+    /**
+     * Bereitet einen Tag auf: Leerzeichen und eine führende Raute entfernen, in Kleinbuchstaben
+     * umwandeln. Liefert null, wenn es kein gültiger Tag ist: leer, mit ungültigen Zeichen
+     * oder nur aus Ziffern.
+     */
+    private static String normalizeTag(String raw) {
+        String tag = raw.strip();
+        if (tag.startsWith("#")) {
+            tag = tag.substring(1);
+        }
+        if (tag.isEmpty()
+                || !TAG_NAME.matcher(tag).matches()
+                || tag.chars().allMatch(Character::isDigit)) {
+            return null;
+        }
+        return tag.toLowerCase(Locale.ROOT);
     }
 
     private static String withoutInlineCode(String text) {

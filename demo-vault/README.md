@@ -96,6 +96,12 @@ Jede Entscheidung mit Problem, Entscheidung und Folgen.
 - **Entscheidung:** Vault Keeper liest nur eigene Notizen. `z_compendium` wird beim Einlesen übersprungen, genau wie `.obsidian`. Die Liste der ignorierten Ordner ist konfigurierbar.
 - **Folgen:** Die Konvention gilt nur für eigene Notizen, das Format bestimmen die Templates. Links von eigenen Notizen ins Kompendium sind unaufgelöst.
 
+## E7: Tags in Kleinbuchstaben
+
+- **Problem:** Obsidian behandelt `#Boss` und `#boss` als denselben Tag. Ohne Regel stünden beide getrennt in der Liste.
+- **Entscheidung:** Tags werden in Kleinbuchstaben gespeichert. Eine führende Raute wird entfernt. Tags aus Frontmatter und Text gelten nach denselben Regeln: nur Buchstaben, Ziffern, `_`, `/` und `-`, und nicht nur Ziffern.
+- **Folgen:** Jeder Tag erscheint nur einmal. Ungültige Tags in der Frontmatter erzeugen eine Warnung, im Text werden sie einfach nicht erkannt.
+
 # Offene Fragen
 
 - **Links ins Kompendium:** Statt sie nur als unaufgelöst zu markieren, könnte der Parser die Dateinamen in `z_compendium` erfassen, ohne die Notizen zu parsen. Die Oberfläche könnte dann „Verweis auf das Kompendium“ anzeigen.

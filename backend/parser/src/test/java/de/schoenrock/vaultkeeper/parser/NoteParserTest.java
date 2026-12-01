@@ -523,4 +523,179 @@ class NoteParserTest {
                             tuple("Die Aschegilde", null));
         }
     }
+
+    @Nested
+    class Tags {
+
+        @Test
+        void listeInDerFrontmatter() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: npc
+                    tags: [boss, akt-1]
+                    ---
+                    """);
+
+            assertThat(note.tags()).containsExactly("boss", "akt-1");
+            assertThat(note.issues()).isEmpty();
+        }
+
+        @Test
+        void einzelnerTagAlsText() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: npc
+                    tags: boss
+                    ---
+                    """);
+
+            assertThat(note.tags()).containsExactly("boss");
+        }
+
+        @Test
+        void listeMitBindestrichenUndUmlaut() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: npc
+                    tags:
+                      - händler
+                    ---
+                    """);
+
+            assertThat(note.tags()).containsExactly("händler");
+        }
+
+        @Test
+        void rauteInDerFrontmatterWirdEntfernt() {
+            var note = parser.parse("NPCs/Harbin Oster.md", """
+                    ---
+                    category: npc
+                    tags: ["#mysterium"]
+                    ---
+                    """);
+
+            assertThat(note.tags()).containsExactly("mysterium");
+        }
+
+        @Test
+        void tagMitLeerzeichenGibtWarnung() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: npc
+                    tags: ["akt 1"]
+                    ---
+                    """);
+
+            assertThat(note.tags()).isEmpty();
+            assertThat(note.issues()).singleElement().satisfies(issue -> {
+                assertThat(issue.severity()).isEqualTo(Severity.WARNING);
+                assertThat(issue.message()).contains("akt 1");
+            });
+        }
+
+        @Test
+        void zahlAlsTagGibtWarnung() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: npc
+                    tags: [2026]
+                    ---
+                    """);
+
+            assertThat(note.tags()).isEmpty();
+            assertThat(note.issues()).extracting(ParseIssue::severity).containsExactly(Severity.WARNING);
+        }
+
+        @Test
+        void rauteOhneAnfuehrungszeichenIstEinYamlKommentar() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: npc
+                    tags: #boss
+                    ---
+                    """);
+
+            assertThat(note.tags()).isEmpty();
+            assertThat(note.issues()).isEmpty();
+        }
+
+        @Test
+        void tagImText() {
+            var note = parser.parse("Test.md", "Mira erwähnt einen Fremden. #hinweis");
+
+            assertThat(note.tags()).containsExactly("hinweis");
+        }
+
+        @Test
+        void ueberschriftenSindKeineTags() {
+            var note = parser.parse("Test.md", """
+                    # Titel
+                    ## Abschnitt
+                    Text mit #echt
+                    """);
+
+            assertThat(note.tags()).containsExactly("echt");
+        }
+
+        @Test
+        void reineZiffernSindKeineTags() {
+            var note = parser.parse("Test.md", "Raum #1 und Raum #2b");
+
+            assertThat(note.tags()).containsExactly("2b");
+            assertThat(note.issues()).isEmpty();
+        }
+
+        @Test
+        void umlauteImText() {
+            var note = parser.parse("Test.md", "Der Schmied ist #händler");
+
+            assertThat(note.tags()).containsExactly("händler");
+        }
+
+        @Test
+        void rauteInLinksIstKeinTag() {
+            var note = parser.parse("Test.md",
+                    "[[Die Aschegilde|Team #rot]], [[Dornbach#Geschichte]] und [[#Abschnitt]]");
+
+            assertThat(note.tags()).isEmpty();
+        }
+
+        @Test
+        void tagsImCodeWerdenIgnoriert() {
+            var note = parser.parse("Test.md", """
+                    Text `#inline` und
+                    ```
+                    #imBlock
+                    ```
+                    """);
+
+            assertThat(note.tags()).isEmpty();
+        }
+
+        @Test
+        void kleinbuchstabenUndKeineDoppelten() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: npc
+                    tags: [Boss]
+                    ---
+                    Wichtig: #boss und #BOSS
+                    """);
+
+            assertThat(note.tags()).containsExactly("boss");
+        }
+
+        @Test
+        void frontmatterTagsKommenZuerst() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: npc
+                    tags: [zweiter]
+                    ---
+                    Text #erster
+                    """);
+
+            assertThat(note.tags()).containsExactly("zweiter", "erster");
+        }
+    }
 }

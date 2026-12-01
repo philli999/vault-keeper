@@ -19,7 +19,7 @@ public record ParsedNote(
         embeds = List.copyOf(embeds);
         codeBlocks = List.copyOf(codeBlocks);
         issues = List.copyOf(issues);
-        tags = Set.copyOf(tags);
+        tags = Collections.unmodifiableSet(new LinkedHashSet<>(tags)); // Set.copyOf hätte keine feste Reihenfolge
         frontmatter = Collections.unmodifiableMap(new LinkedHashMap<>(frontmatter));
     }
 }
