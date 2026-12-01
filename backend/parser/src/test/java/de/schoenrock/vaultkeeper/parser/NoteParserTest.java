@@ -250,4 +250,78 @@ class NoteParserTest {
                     .containsExactly(new WikiLink("Dornbach", null, null, null));
         }
     }
+
+    @Nested
+    class Codeblocks {
+
+        @Test
+        void ignoriertLinksInCodebloecken() {
+            var note = parser.parse("Test.md", """
+            Vorher [[Dornbach]]
+            ```markdown
+            [[Kein Link]]
+            ```
+            Nachher [[Aschewald]]
+            """);
+
+            assertThat(note.links())
+                    .extracting(WikiLink::target)
+                    .containsExactly("Dornbach", "Aschewald");
+            assertThat(note.codeBlocks())
+                    .containsExactly(new CodeBlock("markdown", "[[Kein Link]]"));
+        }
+
+        @Test
+        void ignoriertLinksInTildeBloecken(){
+            var note = parser.parse("Test.md", """
+            Vorher [[Dornbach]]
+            ~~~markdown
+            [[Kein Link]]
+            ~~~
+            Nachher [[Aschewald]]
+            """);
+
+            assertThat(note.links())
+                    .extracting(WikiLink::target)
+                    .containsExactly("Dornbach", "Aschewald");
+            assertThat(note.codeBlocks())
+                    .containsExactly(new CodeBlock("markdown", "[[Kein Link]]"));
+        }
+
+        @Test
+        void offenerBlockReichtBisZumEnde(){
+            var note = parser.parse("Test.md", """
+            ```markdown
+            [[Kein Link]]
+            Dies ist ein Test
+            
+            """);
+
+            assertThat(note.codeBlocks()).containsExactly(new CodeBlock("markdown", "[[Kein Link]]\nDies ist ein Test"));
+        }
+
+        @Test
+        void codeOhneLanguageWirdGespeichert(){
+            var note = parser.parse("Test.md", """
+                    ```
+                    Dies ist ein Test
+                    ```
+                    """);
+
+            assertThat(note.codeBlocks()).containsExactly(new CodeBlock(null, "Dies ist ein Test"));
+        }
+
+        @Test
+        void bodyBehaeltDenCode() {
+            var note = parser.parse("Test.md", """
+            Text
+            ```
+            Code
+            ```
+        """);
+
+            assertThat(note.body()).contains("Code");
+
+        }
+    }
 }

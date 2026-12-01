@@ -46,6 +46,9 @@ public class NoteParser {
     private record TextLinks(List<WikiLink> links, List<String> embeds) {
     }
 
+    private record CodeExtract(String textWithoutCode, List<CodeBlock> codeBlocks) {
+    }
+
     public ParsedNote parse(String path, String content) {
         if (content.startsWith(BOM)) {
             content = content.substring(BOM.length());
@@ -57,10 +60,13 @@ public class NoteParser {
         YamlResult yaml = readYaml(split.frontmatter(), issues);
         String category = categoryFrom(yaml.fields(), split.hasFrontmatter() && yaml.valid(), issues);
 
-        TextLinks scannedLinks = scanForLinks(split.body());
+        CodeExtract code = separateCodeFromText(split.body());
+
+        TextLinks scannedLinks = scanForLinks(code.textWithoutCode());
+
 
         return new ParsedNote(path, title, category, yaml.fields(), split.body(),
-                scannedLinks.links(), scannedLinks.embeds(), Set.of(), List.of(), issues);
+                scannedLinks.links(), scannedLinks.embeds(), Set.of(), code.codeBlocks(), issues);
     }
 
     private String titleFrom(String path) {
@@ -159,15 +165,66 @@ public class NoteParser {
             } else {
                 links.putIfAbsent(target, new WikiLink(
                         target,
-                        trimOrNull(m.group("heading")),
-                        trimOrNull(m.group("display")),
+                        blankToNull(m.group("heading")),
+                        blankToNull(m.group("display")),
                         null));          // null, weil der Link im Text steht
             }
         }
         return new TextLinks(List.copyOf(links.values()), embeds);
     }
 
-    private static String trimOrNull(String s) {
-        return s == null ? null : s.trim();
+    private CodeExtract separateCodeFromText(String body) {
+        List<String> textLines = new ArrayList<>();
+        List<CodeBlock> codeBlocks = new ArrayList<>();
+
+        String fence = null;              // null = wir sind im Text
+        String language = null;
+        List<String> codeLines = new ArrayList<>();
+
+        for (String line : body.lines().toList()) {
+            String trimmed = line.strip();
+            if (fence == null) {
+                String opening = fenceOf(trimmed);
+                if (opening != null) {
+                    fence = opening;
+                    language = blankToNull(trimmed.substring(fence.length()));
+                    codeLines.clear();
+                } else {
+                    textLines.add(line);
+                }
+            } else if (trimmed.startsWith(fence)) {
+                codeBlocks.add(new CodeBlock(language, String.join("\n", codeLines)));
+                fence = null;
+            } else {
+                codeLines.add(line);
+            }
+        }
+
+        if (fence != null) {
+            codeBlocks.add(new CodeBlock(language, String.join("\n", codeLines)));
+        }
+
+        return new CodeExtract(String.join("\n", textLines), codeBlocks);
     }
+
+    /**
+     * Liefert den Zaun, mit dem die Zeile beginnt, oder null.
+     */
+    private static String fenceOf(String trimmedLine) {
+        if (trimmedLine.startsWith("```")) return "```";
+        if (trimmedLine.startsWith("~~~")) return "~~~";
+        return null;
+    }
+
+    /**
+     * Entfernt Leerzeichen am Rand. null und Text, der nur aus Leerzeichen besteht, werden zu null.
+     */
+    private static String blankToNull(String s) {
+        if (s == null) {
+            return null;
+        }
+        String stripped = s.strip();
+        return stripped.isEmpty() ? null : stripped;
+    }
+
 }
