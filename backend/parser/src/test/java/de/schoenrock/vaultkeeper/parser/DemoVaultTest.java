@@ -2,6 +2,8 @@ package de.schoenrock.vaultkeeper.parser;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -17,9 +19,12 @@ class DemoVaultTest {
 
     private static List<ParsedNote> notes;
 
+    private static LinkResolver resolver;
+
     @BeforeAll
     static void readVault() throws IOException {
         notes = new VaultReader(Set.of("z_compendium")).read(DEMO_VAULT);
+        resolver = new LinkResolver(notes);
     }
 
     @Test
@@ -52,7 +57,7 @@ class DemoVaultTest {
         assertThat(session.links()) .extracting(WikiLink::target, WikiLink::field)
                 .containsExactly(
                         tuple("Mira Eisenhand","npcs"),
-                        tuple("Der Graue", "npcs"),           // Alias, aufgelöst wird erst in Lektion 2.8
+                        tuple("Der Graue", "npcs"),           // so liefert es der Parser, aufgelöst wird in loestDiePfeileAusDenErwartungenAuf
                         tuple("Zum Rostigen Kessel", "locations"),
                         tuple("Dornbach",null));
         assertThat(session.tags()).containsExactly("hinweis");
@@ -213,7 +218,7 @@ class DemoVaultTest {
 
         assertThat(wald.links()).extracting(WikiLink::target, WikiLink::displayText)
                 .containsExactly(
-                        tuple("dornbach", null),          // andere Schreibweise, aufgelöst wird in Lektion 2.8
+                        tuple("dornbach", null),          // so liefert es der Parser, aufgelöst wird in loestDiePfeileAusDenErwartungenAuf
                         tuple("Kalibrum", null),
                         tuple("Alte Mine", "alten Mine"));
         assertThat(wald.codeBlocks()).extracting(CodeBlock::language).containsExactly("leaflet");
@@ -322,7 +327,7 @@ class DemoVaultTest {
                         tuple("Dimly Eisenhand", "npcs"),
                         tuple("Haus des Dorfvorstehers", "locations"),
                         tuple("Dornbach", "locations"),
-                        tuple("Hauptfrau Brandt", null),   // Alias, aufgelöst wird in Lektion 2.8
+                        tuple("Hauptfrau Brandt", null),   // so liefert es der Parser, aufgelöst wird in loestDiePfeileAusDenErwartungenAuf
                         tuple("Harbin Oster", null),
                         tuple("Schlüssel zur Mine", null),
                         tuple("Kalibrum", null));
@@ -389,6 +394,31 @@ class DemoVaultTest {
         assertThat(note("Erwartungen.md").category()).isNull();
         assertThat(note("README.md").issues()).isEmpty();
         assertThat(note("Erwartungen.md").issues()).isEmpty();
+    }
+
+    /**
+     * Die Pfeile aus Erwartungen.md. Eine leere letzte Spalte heißt: unaufgelöst.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', textBlock = """
+            Sessions/Session 01.md   ; Der Graue          ; NPCs/Varek der Graue.md
+            Sessions/Session 02.md   ; Hauptfrau Brandt   ; NPCs/Elsa Brandt.md
+            Orte/Aschewald.md        ; dornbach           ; Orte/Dornbach.md
+            NPCs/Varek der Graue.md  ; Der Verlorene Turm ;
+            Monster/Aschewolf.md     ; Wolf (XMM)         ;
+            """)
+    void loestDiePfeileAusDenErwartungenAuf(String source, String target, String expectedPath) {
+        WikiLink link = note(source).links().stream()
+                .filter(l -> l.target().equals(target))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Link " + target + " nicht in " + source));
+
+        assertThat(resolver.resolve(source, link).targetPath()).isEqualTo(expectedPath);
+    }
+
+    @Test
+    void demoVaultHatKeineMehrfachVergebenenNamen() {
+        assertThat(resolver.issues()).isEmpty();
     }
 
     private static ParsedNote note(String path) {
