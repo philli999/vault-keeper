@@ -1,0 +1,400 @@
+package de.schoenrock.vaultkeeper.parser;
+
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
+
+class DemoVaultTest {
+
+    private static final Path DEMO_VAULT = Path.of("../../demo-vault");
+
+    private static List<ParsedNote> notes;
+
+    @BeforeAll
+    static void readVault() throws IOException {
+        notes = new VaultReader(Set.of("z_compendium")).read(DEMO_VAULT);
+    }
+
+    @Test
+    void liestAlleNotizenAusserhalbDesKompendiums() {
+        assertThat(notes).hasSize(27);
+        assertThat(notes).extracting(ParsedNote::path)
+                .noneMatch(path -> path.startsWith("z_compendium/"));
+    }
+
+    @Test
+    void varekDerGraue() {
+        var varek = note("NPCs/Varek der Graue.md");
+
+        assertThat(varek.category()).isEqualTo("npc");
+        assertThat(varek.links())
+                .extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(
+                        tuple("Die Aschegilde", "faction"),
+                        tuple("Der Verlorene Turm", "location"),
+                        tuple("Dornbach", null));
+        assertThat(varek.tags()).containsExactly("boss", "akt-1");
+        assertThat(varek.issues()).isEmpty();
+    }
+
+    @Test
+    void session01(){
+        var session = note("Sessions/Session 01.md");
+
+        assertThat(session.category()).isEqualTo("session");
+        assertThat(session.links()) .extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(
+                        tuple("Mira Eisenhand","npcs"),
+                        tuple("Der Graue", "npcs"),           // Alias, aufgelöst wird erst in Lektion 2.8
+                        tuple("Zum Rostigen Kessel", "locations"),
+                        tuple("Dornbach",null));
+        assertThat(session.tags()).containsExactly("hinweis");
+        assertThat(session.issues()).isEmpty();
+    }
+
+    @Test
+    void geruechte(){
+        var geruechte = note("Sonstiges/Gerüchte.md");
+
+        assertThat(geruechte.category()).isNull();
+        assertThat(geruechte.links()) .extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(
+                        tuple("Aschewald", null),
+                        tuple("Zum Rostigen Kessel", null),
+                        tuple("Varek der Graue", null));
+        assertThat(geruechte.issues()).isEmpty();
+    }
+
+    @Test
+    void kaputt(){
+        var kaputt = note("Sonstiges/Kaputt.md");
+
+        assertThat(kaputt.issues()).extracting(ParseIssue::severity, ParseIssue::message)
+                .containsExactly(
+                        tuple(Severity.ERROR,"YAML ungültig in Zeile 3"));
+    }
+
+    @Test
+    void dimlyEisenhand() {
+        var dimly = note("NPCs/Dimly Eisenhand.md");
+
+        assertThat(dimly.category()).isEqualTo("npc");
+        assertThat(dimly.links()).extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(tuple("Kalibrum", null), tuple("Aschewald", null));
+        assertThat(dimly.tags()).containsExactly("händler");
+        assertThat(dimly.issues()).singleElement().satisfies(issue -> {
+            assertThat(issue.severity()).isEqualTo(Severity.WARNING);
+            assertThat(issue.message()).contains("location", "Schmiede");
+        });
+    }
+
+    @Test
+    void elsaBrandt() {
+        var elsa = note("NPCs/Elsa Brandt.md");
+
+        assertThat(elsa.category()).isEqualTo("npc");
+        assertThat(elsa.links()).extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(
+                        tuple("Die Stadtwache", "faction"),
+                        tuple("Dornbach", "location"),
+                        tuple("Harbin Oster", null));
+        assertThat(elsa.tags()).isEmpty();
+        assertThat(elsa.issues()).isEmpty();
+    }
+
+    @Test
+    void harbinOster() {
+        var harbin = note("NPCs/Harbin Oster.md");
+
+        assertThat(harbin.category()).isEqualTo("npc");
+        assertThat(harbin.links()).containsExactly(
+                new WikiLink("Haus des Dorfvorstehers", null, "Haus", null));
+        assertThat(harbin.tags()).containsExactly("mysterium");
+        assertThat(harbin.issues()).isEmpty();
+    }
+
+    @Test
+    void miraEisenhand() {
+        var mira = note("NPCs/Mira Eisenhand.md");
+
+        assertThat(mira.links()).extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(
+                        tuple("Zum Rostigen Kessel", "location"),
+                        tuple("Zum Rostigen Kessel", null),
+                        tuple("Die Aschegilde", null));
+        assertThat(mira.tags()).containsExactly("informantin");
+        assertThat(mira.issues()).isEmpty();
+    }
+
+    @Test
+    void miraKuhnis() {
+        var mira = note("NPCs/Mira Kuhnis.md");
+
+        assertThat(mira.category()).isEqualTo("npc");
+        assertThat(mira.links()).extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(
+                        tuple("Der Verlorene Turm", "location"),
+                        tuple("Varek der Graue", null),
+                        tuple("Taran Lamoth", null),
+                        tuple("Die Aschegilde", null));
+        assertThat(mira.issues()).isEmpty();
+    }
+
+    @Test
+    void taranLamoth() {
+        var taran = note("NPCs/Taran Lamoth.md");
+
+        assertThat(taran.links()).extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(
+                        tuple("Die Aschegilde", "faction"),
+                        tuple("Zum Rostigen Kessel", "location"),
+                        tuple("Goblin", "statblock"),
+                        tuple("Varek der Graue", null),
+                        tuple("Der Verlorene Turm", null));
+        assertThat(taran.frontmatter()).containsEntry("hp", 24);
+        assertThat(taran.issues()).isEmpty();
+    }
+
+    @Test
+    void aschewolf() {
+        var wolf = note("Monster/Aschewolf.md");
+
+        assertThat(wolf.category()).isEqualTo("monster");
+        assertThat(wolf.links()).extracting(WikiLink::target)
+                .containsExactly("Aschewald", "Wolf (XMM)");
+        assertThat(wolf.tags()).containsExactly("eigenbau");
+        assertThat(wolf.frontmatter()).containsEntry("creature_type", "beast");
+        assertThat(wolf.issues()).isEmpty();
+    }
+
+    @Test
+    void goblin() {
+        var goblin = note("Monster/Goblin.md");
+
+        assertThat(goblin.category()).isEqualTo("monster");
+        assertThat(goblin.links()).isEmpty();
+        assertThat(goblin.tags()).isEmpty();
+        assertThat(goblin.frontmatter())
+                .containsEntry("ac", 15)
+                .containsEntry("hp", 7)
+                .containsEntry("cr", "1/4");
+        assertThat(goblin.issues()).isEmpty();
+    }
+
+    @Test
+    void alteMine() {
+        var mine = note("Orte/Alte Mine.md");
+
+        assertThat(mine.category()).isEqualTo("location");
+        assertThat(mine.links()).extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(
+                        tuple("Aschewald", "parent"),
+                        tuple("Schlüssel zur Mine", null),
+                        tuple("Die Aschegilde", null));
+        assertThat(mine.embeds()).containsExactly("Karte von Dornbach.png");
+        assertThat(mine.codeBlocks()).singleElement().satisfies(block -> {
+            assertThat(block.language()).isEqualTo("encounter");
+            assertThat(block.content()).contains("3: Goblin", "1: Aschewolf");
+        });
+        assertThat(mine.tags()).containsExactly("akt-1");
+        assertThat(mine.issues()).isEmpty();
+    }
+
+    @Test
+    void aschewald() {
+        var wald = note("Orte/Aschewald.md");
+
+        assertThat(wald.links()).extracting(WikiLink::target, WikiLink::displayText)
+                .containsExactly(
+                        tuple("dornbach", null),          // andere Schreibweise, aufgelöst wird in Lektion 2.8
+                        tuple("Kalibrum", null),
+                        tuple("Alte Mine", "alten Mine"));
+        assertThat(wald.codeBlocks()).extracting(CodeBlock::language).containsExactly("leaflet");
+        assertThat(wald.tags()).containsExactly("gefährlich");
+        assertThat(wald.issues()).isEmpty();
+    }
+
+    @Test
+    void dornbach() {
+        var dorf = note("Orte/Dornbach.md");
+
+        assertThat(dorf.category()).isEqualTo("location");
+        assertThat(dorf.links()).isEmpty();
+        assertThat(dorf.tags()).isEmpty();          // "## Geschichte" ist eine Überschrift, kein Tag
+        assertThat(dorf.issues()).isEmpty();
+    }
+
+    @Test
+    void hausDesDorfvorstehers() {
+        var haus = note("Orte/Haus des Dorfvorstehers.md");
+
+        assertThat(haus.links()).extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(
+                        tuple("Dornbach", "parent"),
+                        tuple("Harbin Oster", null),
+                        tuple("Schlüssel zur Mine", null));
+        assertThat(haus.issues()).isEmpty();
+    }
+
+    @Test
+    void zumRostigenKessel() {
+        var kessel = note("Orte/Zum Rostigen Kessel.md");
+
+        assertThat(kessel.links()).extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(
+                        tuple("Dornbach", "parent"),
+                        tuple("Dornbach", null),
+                        tuple("Mira Eisenhand", null),
+                        tuple("Taran Lamoth", null));
+        assertThat(kessel.tags()).containsExactly("sicherer-ort");
+        assertThat(kessel.issues()).isEmpty();
+    }
+
+    @Test
+    void dieAschegilde() {
+        var gilde = note("Fraktionen/Die Aschegilde.md");
+
+        assertThat(gilde.category()).isEqualTo("faction");
+        assertThat(gilde.links()).extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(
+                        tuple("Varek der Graue", "leader"),
+                        tuple("Der Verlorene Turm", "headquarters"),
+                        tuple("Dornbach", null),
+                        tuple("Alte Mine", null),
+                        tuple("Varek der Graue", null),
+                        tuple("Taran Lamoth", null));
+        assertThat(gilde.tags()).containsExactly("akt-1");
+        assertThat(gilde.issues()).isEmpty();
+    }
+
+    @Test
+    void dieStadtwache() {
+        var wache = note("Fraktionen/Die Stadtwache.md");
+
+        assertThat(wache.links()).extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(
+                        tuple("Elsa Brandt", "leader"),
+                        tuple("Dornbach", "headquarters"),
+                        tuple("Harbin Oster", null));
+        assertThat(wache.issues()).isEmpty();
+    }
+
+    @Test
+    void kalibrum() {
+        var schwert = note("Gegenstände/Kalibrum.md");
+
+        assertThat(schwert.category()).isEqualTo("item");
+        assertThat(schwert.links()).extracting(WikiLink::target)
+                .containsExactly("Aschewald", "Dimly Eisenhand");
+        assertThat(schwert.tags()).containsExactly("artefakt", "legende");
+        assertThat(schwert.issues()).isEmpty();
+    }
+
+    @Test
+    void schluesselZurMine() {
+        var schluessel = note("Gegenstände/Schlüssel zur Mine.md");
+
+        assertThat(schluessel.links())
+                .extracting(WikiLink::target, WikiLink::heading, WikiLink::field)
+                .containsExactly(
+                        tuple("Harbin Oster", null, "owner"),
+                        tuple("Alte Mine", null, null),
+                        tuple("Haus des Dorfvorstehers", "Arbeitszimmer", null));
+        assertThat(schluessel.tags()).containsExactly("hinweis");
+        assertThat(schluessel.issues()).isEmpty();
+    }
+
+    @Test
+    void session02() {
+        var session = note("Sessions/Session 02.md");
+
+        assertThat(session.links()).extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(
+                        tuple("Elsa Brandt", "npcs"),
+                        tuple("Harbin Oster", "npcs"),
+                        tuple("Dimly Eisenhand", "npcs"),
+                        tuple("Haus des Dorfvorstehers", "locations"),
+                        tuple("Dornbach", "locations"),
+                        tuple("Hauptfrau Brandt", null),   // Alias, aufgelöst wird in Lektion 2.8
+                        tuple("Harbin Oster", null),
+                        tuple("Schlüssel zur Mine", null),
+                        tuple("Kalibrum", null));
+        assertThat(session.tags()).containsExactly("hinweis");
+        assertThat(session.issues()).isEmpty();
+    }
+
+    @Test
+    void session03() {
+        var session = note("Sessions/Session 03.md");
+
+        assertThat(session.links())
+                .extracting(WikiLink::target, WikiLink::heading, WikiLink::field)
+                .containsExactly(
+                        tuple("Taran Lamoth", null, "npcs"),
+                        tuple("Mira Kuhnis", null, "npcs"),
+                        tuple("Aschewald", null, "locations"),
+                        tuple("Alte Mine", null, "locations"),
+                        tuple("Taran Lamoth", null, null),
+                        tuple("Aschewald", null, null),
+                        tuple("Alte Mine", null, null),
+                        tuple("Die Aschegilde", "Ziele", null),
+                        tuple("Mira Kuhnis", null, null));
+        assertThat(session.tags()).containsExactly("hinweis", "akt-1");
+        assertThat(session.issues()).isEmpty();
+    }
+
+    @Test
+    void geruechteHabenEinenMarkdownBlock() {
+        var geruechte = note("Sonstiges/Gerüchte.md");
+
+        assertThat(geruechte.codeBlocks()).singleElement().satisfies(block -> {
+            assertThat(block.language()).isEqualTo("markdown");
+            assertThat(block.content()).contains("[[Kein Link]]");
+        });
+    }
+
+    @Test
+    void goettinDerAsche() {
+        var goettin = note("Sonstiges/Göttin der Asche.md");
+
+        assertThat(goettin.category()).isEqualTo("deity");
+        assertThat(goettin.links()).extracting(WikiLink::target).containsExactly("Die Aschegilde");
+        assertThat(goettin.issues()).singleElement().satisfies(issue -> {
+            assertThat(issue.severity()).isEqualTo(Severity.WARNING);
+            assertThat(issue.message()).contains("deity");
+        });
+    }
+
+    @Test
+    void leereNotiz() {
+        var leer = note("Sonstiges/Leer.md");
+
+        assertThat(leer.category()).isNull();
+        assertThat(leer.body()).isEmpty();
+        assertThat(leer.links()).isEmpty();
+        assertThat(leer.tags()).isEmpty();
+        assertThat(leer.issues()).isEmpty();
+    }
+
+    @Test
+    void readmeUndErwartungenSindNotizenOhneKategorie() {
+        assertThat(note("README.md").category()).isNull();
+        assertThat(note("Erwartungen.md").category()).isNull();
+        assertThat(note("README.md").issues()).isEmpty();
+        assertThat(note("Erwartungen.md").issues()).isEmpty();
+    }
+
+    private static ParsedNote note(String path) {
+        return notes.stream()
+                .filter(n -> n.path().equals(path))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Notiz nicht gefunden: " + path));
+    }
+}
