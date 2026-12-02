@@ -22,4 +22,11 @@ public record ParsedNote(
         tags = Collections.unmodifiableSet(new LinkedHashSet<>(tags)); // Set.copyOf hätte keine feste Reihenfolge
         frontmatter = Collections.unmodifiableMap(new LinkedHashMap<>(frontmatter));
     }
+
+    public ParsedNote withIssue(ParseIssue issue) {
+        List<ParseIssue> all = new ArrayList<>(issues);
+        all.add(issue);
+        return new ParsedNote(path, title, category, frontmatter, body,
+                links, embeds, tags, codeBlocks, all);
+    }
 }
