@@ -421,6 +421,26 @@ class DemoVaultTest {
         assertThat(resolver.issues()).isEmpty();
     }
 
+    @Test
+    void backlinksVonDornbach() {
+        var backlinks = new BacklinkIndex(notes, resolver);
+
+        // Abgeglichen mit Obsidian, "Verknüpfte Erwähnungen" bei Dornbach
+        assertThat(backlinks.sources("Orte/Dornbach.md")).containsExactly(
+                "Fraktionen/Die Aschegilde.md",
+                "Fraktionen/Die Stadtwache.md",
+                "NPCs/Elsa Brandt.md",
+                "NPCs/Varek der Graue.md",
+                "Orte/Aschewald.md",                 // über [[dornbach]] in Kleinschreibung
+                "Orte/Haus des Dorfvorstehers.md",
+                "Orte/Zum Rostigen Kessel.md",
+                "Sessions/Session 01.md",            // über [[Dornbach#Geschichte]]
+                "Sessions/Session 02.md");
+
+        // Obsidian zählt jede Erwähnung: der Kessel verweist per parent und im Text, also 10
+        assertThat(backlinks.incoming("Orte/Dornbach.md")).hasSize(10);
+    }
+
     private static ParsedNote note(String path) {
         return notes.stream()
                 .filter(n -> n.path().equals(path))

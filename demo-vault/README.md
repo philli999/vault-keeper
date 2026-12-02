@@ -108,9 +108,16 @@ Jede Entscheidung mit Problem, Entscheidung und Folgen.
 - **Entscheidung:** Ein Link wird zuerst über den Titel aufgelöst, dann über die Aliase, jeweils ohne auf Groß- und Kleinschreibung zu achten. Ein Titel gewinnt immer gegen einen gleichlautenden Alias. Ist ein Titel oder Alias mehrfach vergeben, gewinnt die Notiz, deren Pfad alphabetisch zuerst kommt, und es gibt eine Warnung mit beiden Pfaden.
 - **Folgen:** Das Ergebnis hängt nicht von der Reihenfolge beim Einlesen ab. Die Regel weicht bewusst von Obsidian ab, das den kürzesten Pfad bevorzugt, weil sie leichter nachzuvollziehen ist. Mehrdeutige Namen sollten im Vault behoben werden, die Warnung zeigt, wo.
 
+## E9: Backlinks ohne Selbstverweise
+
+- **Problem:** Eine Notiz kann auf sich selbst verweisen, etwa mit `[[Dornbach#Geschichte]]` innerhalb von Dornbach, um auf einen eigenen Abschnitt zu springen. Ein solcher Link sagt nichts darüber, welche anderen Notizen auf sie Bezug nehmen.
+- **Entscheidung:** Backlinks enthalten nur Links aus anderen Notizen. Unaufgelöste Links erzeugen keine Backlinks. Die Quellen werden nach Pfad sortiert und jede Notiz nur einmal genannt, auch wenn sie mehrfach verweist.
+- **Folgen:** Die Liste beantwortet genau die Frage „Wer verweist auf mich?“. Selbstverweise bleiben als Links der Notiz erhalten und können später etwa für ein Inhaltsverzeichnis genutzt werden.
+
 # Offene Fragen
 
 - **Links ins Kompendium:** Statt sie nur als unaufgelöst zu markieren, könnte der Parser die Dateinamen in `z_compendium` erfassen, ohne die Notizen zu parsen. Die Oberfläche könnte dann „Verweis auf das Kompendium“ anzeigen.
 - **Werte aus dem Kompendium übernehmen:** Mit der header-Vorlage des Converters stehen die Kampfwerte in der Frontmatter. Ein Templater-Template könnte sie dann beim Anlegen einer eigenen Notiz automatisch übernehmen.
 - **Seltenheit von Gegenständen:** Ausrüstung und magische Gegenstände sollen später über ein Feld `rarity` unterschieden werden, wie in D&D. Wird ergänzt, sobald es gebraucht wird.
 - **Feldnamen beim Import:** Vor dem ersten Import aus 5etools prüfen, ob die Kampfwerte dort genau `ac`, `hp` und `cr` heißen, und die Konvention gegebenenfalls anpassen.
+- **„Fehlende Links vorschlagen“-Funktion**
