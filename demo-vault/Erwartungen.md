@@ -7,7 +7,7 @@ Für jede Notiz steht hier, was der Parser herauslesen soll. In Modul 2 wird jed
 - **Ausgehende Links** nennen das Linkziel genau so, wie es in der Datei steht, ohne Anzeigetext. `[[Die Aschegilde|Aschegilde]]` ergibt `Die Aschegilde`.
 - Ein Link auf eine Überschrift wird als `Ziel#Überschrift` notiert. Das Linkziel ist der Teil vor `#`.
 - Links aus der Frontmatter tragen ihr Feld in Klammern, z. B. `Die Aschegilde (faction)`. Links aus dem Text stehen ohne Klammern.
-- `→` zeigt, worauf ein Link nach dem Einlesen aller Notizen aufgelöst wird (Alias, andere Schreibweise). `→ unaufgelöst` heißt: Es gibt keine passende Notiz.
+- `→` zeigt, worauf ein Link nach dem Einlesen aller Notizen aufgelöst wird (Alias, andere Schreibweise). `→ unaufgelöst` heißt: Es gibt keine passende Notiz. **Der Parser liefert immer das Ziel links vom Pfeil**, also `Der Graue`. Was rechts steht, ermittelt erst der `LinkResolver` in Lektion 2.8.
 - Kommt dasselbe Ziel an verschiedenen Stellen vor (Frontmatter und Text), wird es für jede Stelle einmal aufgeführt. Mehrfache Links im Text auf dasselbe Ziel zählen einmal.
 - Einbettungen wie `![[Karte von Dornbach.png]]` und Links in Codeblöcken sind keine Links. Das gilt auch für Links in Plugin-Blöcken wie `leaflet`.
 - **Tags** fassen Frontmatter und Text zusammen, ohne `#`.
