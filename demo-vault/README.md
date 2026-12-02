@@ -102,6 +102,12 @@ Jede Entscheidung mit Problem, Entscheidung und Folgen.
 - **Entscheidung:** Tags werden in Kleinbuchstaben gespeichert. Eine führende Raute wird entfernt. Tags aus Frontmatter und Text gelten nach denselben Regeln: nur Buchstaben, Ziffern, `_`, `/` und `-`, und nicht nur Ziffern.
 - **Folgen:** Jeder Tag erscheint nur einmal. Ungültige Tags in der Frontmatter erzeugen eine Warnung, im Text werden sie einfach nicht erkannt.
 
+## E8: Links auflösen bei mehrfachen Namen
+
+- **Problem:** Zwei Notizen können denselben Titel haben, wenn sie in verschiedenen Ordnern liegen, etwa `Orte/Kessel.md` und `Gegenstände/Kessel.md`. Ebenso kann ein Alias mehrfach vergeben sein oder einem Titel entsprechen. Ein Link `[[Kessel]]` wäre dann mehrdeutig.
+- **Entscheidung:** Ein Link wird zuerst über den Titel aufgelöst, dann über die Aliase, jeweils ohne auf Groß- und Kleinschreibung zu achten. Ein Titel gewinnt immer gegen einen gleichlautenden Alias. Ist ein Titel oder Alias mehrfach vergeben, gewinnt die Notiz, deren Pfad alphabetisch zuerst kommt, und es gibt eine Warnung mit beiden Pfaden.
+- **Folgen:** Das Ergebnis hängt nicht von der Reihenfolge beim Einlesen ab. Die Regel weicht bewusst von Obsidian ab, das den kürzesten Pfad bevorzugt, weil sie leichter nachzuvollziehen ist. Mehrdeutige Namen sollten im Vault behoben werden, die Warnung zeigt, wo.
+
 # Offene Fragen
 
 - **Links ins Kompendium:** Statt sie nur als unaufgelöst zu markieren, könnte der Parser die Dateinamen in `z_compendium` erfassen, ohne die Notizen zu parsen. Die Oberfläche könnte dann „Verweis auf das Kompendium“ anzeigen.
