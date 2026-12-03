@@ -1,4 +1,6 @@
 spring:
+  profiles:
+    default: dev
   application:
     name: vault-keeper
 management:
@@ -11,3 +13,5 @@ vaultkeeper:
   info:
     name: Vault Keeper
     version: '@project.version@'
+  vault:
+    ignored-folders: z_compendium

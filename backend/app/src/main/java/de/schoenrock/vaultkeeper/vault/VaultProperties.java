@@ -1,0 +1,20 @@
+package de.schoenrock.vaultkeeper.vault;
+
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
+import org.springframework.validation.annotation.Validated;
+
+import java.nio.file.Path;
+import java.util.Set;
+
+@Validated
+@ConfigurationProperties(prefix = "vaultkeeper.vault")
+public record VaultProperties(
+        @NotBlank String path,
+        @DefaultValue("z_compendium") Set<String> ignoredFolders) {
+
+    public Path vaultPath() {
+        return Path.of(path);
+    }
+}

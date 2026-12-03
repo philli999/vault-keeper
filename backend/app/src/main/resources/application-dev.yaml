@@ -1,0 +1,4 @@
+vaultkeeper:
+  vault:
+    path: ../../demo-vault
+
