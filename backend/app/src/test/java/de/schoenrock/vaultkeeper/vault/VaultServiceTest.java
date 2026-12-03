@@ -31,10 +31,12 @@ class VaultServiceTest {
 
     @Test
     void loadFailsForMissingFolder(@TempDir Path dir) {
-        VaultService service = serviceFor(dir.resolve("gibt-es-nicht"));
+        Path missing = dir.resolve("gibt-es-nicht");
+        VaultService service = serviceFor(missing);
+
         assertThatThrownBy(service::load)
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("Vault-Ordner nicht gefunden: " + dir + "\\gibt-es-nicht");
+                .hasMessageContaining("Vault-Ordner nicht gefunden: " + missing);
     }
 
     @Test
