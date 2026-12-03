@@ -4,6 +4,7 @@ import de.schoenrock.vaultkeeper.parser.BacklinkIndex;
 import de.schoenrock.vaultkeeper.parser.LinkResolver;
 import de.schoenrock.vaultkeeper.parser.ParseIssue;
 import de.schoenrock.vaultkeeper.parser.ParsedNote;
+import de.schoenrock.vaultkeeper.parser.Severity;
 import de.schoenrock.vaultkeeper.parser.VaultReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +19,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.stream.Stream;
 
 @Service
 public class VaultService {
@@ -53,10 +55,16 @@ public class VaultService {
         Instant loadedAt = Instant.now();
         this.snapshot = new VaultSnapshot(notes, resolver, backlinks, loadedAt);
 
-        int noteIssues = notes.stream().mapToInt(n -> n.issues().size()).sum();
-        int warnings = noteIssues + resolver.issues().size();
-        log.info("Vault geladen: {} Notizen, {} Warnungen in {} ms",
-                notes.size(), warnings, Duration.between(start, loadedAt).toMillis());
+        List<ParseIssue> issues = Stream.concat(
+                        notes.stream().flatMap(note -> note.issues().stream()),
+                        resolver.issues().stream())
+                .toList();
+        long errors = issues.stream()
+                .filter(issue -> issue.severity() == Severity.ERROR)
+                .count();
+        long warnings = issues.size() - errors;
+        log.info("Vault geladen: {} Notizen, {} Warnungen, {} Fehler in {} ms",
+                notes.size(), warnings, errors, Duration.between(start, loadedAt).toMillis());
         for (ParsedNote note : notes) {
             for (ParseIssue issue : note.issues()) {
                 log.debug("{}: {}", note.path(), issue.message());
