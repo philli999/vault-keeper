@@ -1,4 +1,7 @@
 vaultkeeper:
   vault:
     path: ../../demo-vault
-
+management:
+  endpoint:
+    health:
+      show-details: always

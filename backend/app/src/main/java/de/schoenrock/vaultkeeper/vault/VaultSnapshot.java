@@ -2,10 +2,13 @@ package de.schoenrock.vaultkeeper.vault;
 
 import de.schoenrock.vaultkeeper.parser.BacklinkIndex;
 import de.schoenrock.vaultkeeper.parser.LinkResolver;
+import de.schoenrock.vaultkeeper.parser.ParseIssue;
 import de.schoenrock.vaultkeeper.parser.ParsedNote;
+import de.schoenrock.vaultkeeper.parser.Severity;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.stream.Stream;
 
 public record VaultSnapshot(
         List<ParsedNote> notes,
@@ -15,5 +18,26 @@ public record VaultSnapshot(
 
     public VaultSnapshot {
         notes = List.copyOf(notes);
+    }
+
+    public List<ParseIssue> issues() {
+        return Stream.concat(
+                        notes.stream().flatMap(note -> note.issues().stream()),
+                        resolver.issues().stream())
+                .toList();
+    }
+
+    public long count(Severity severity) {
+        return issues().stream()
+                .filter(issue -> issue.severity() == severity)
+                .count();
+    }
+
+    public long errors() {
+        return count(Severity.ERROR);
+    }
+
+    public long warnings() {
+        return count(Severity.WARNING);
     }
 }
