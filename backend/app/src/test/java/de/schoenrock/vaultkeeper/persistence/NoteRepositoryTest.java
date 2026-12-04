@@ -116,4 +116,39 @@ class NoteRepositoryTest {
 
         assertThat(links.findBacklinkSources("Gibt/Es/Nicht.md")).isEmpty();
     }
+
+    private NoteEntity npc(String path, Map<String, Object> frontmatter) {
+        return new NoteEntity(path, path, "npc", frontmatter, "Text", Set.of());
+    }
+
+    @Test
+    void findsByFrontmatterField() {
+        saveAndClear(
+                npc("NPCs/Elsa.md", Map.of("category", "npc", "gender", "female")),
+                npc("NPCs/Harbin.md", Map.of("category", "npc", "gender", "male")),
+                npc("NPCs/Mira.md", Map.of("category", "npc", "gender", "female")),
+                npc("NPCs/Ohne.md", Map.of("category", "npc")));
+
+        assertThat(notes.findByFrontmatterField("gender", "female"))
+                .extracting(NoteEntity::getPath)
+                .containsExactlyInAnyOrder("NPCs/Elsa.md", "NPCs/Mira.md");
+    }
+
+    @Test
+    void comparesNumbersAsText() {
+        saveAndClear(
+                npc("NPCs/Stark.md", Map.of("category", "npc", "hp", 12)),
+                npc("NPCs/Schwach.md", Map.of("category", "npc", "hp", 4)));
+
+        assertThat(notes.findByFrontmatterField("hp", "12"))
+                .extracting(NoteEntity::getPath)
+                .containsExactly("NPCs/Stark.md");
+    }
+
+    @Test
+    void unknownFieldFindsNothing() {
+        saveAndClear(npc("NPCs/Elsa.md", Map.of("category", "npc", "gender", "female")));
+
+        assertThat(notes.findByFrontmatterField("gibt_es_nicht", "female")).isEmpty();
+    }
 }
