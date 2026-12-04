@@ -1,16 +1,9 @@
 package de.schoenrock.vaultkeeper.persistence;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.CollectionTable;
-import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import org.springframework.data.domain.Persistable;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -20,7 +13,7 @@ import java.util.Set;
 
 @Entity
 @Table(name = "note")
-public class NoteEntity {
+public class NoteEntity implements Persistable<String> {
 
     @Id
     private String path;
@@ -90,5 +83,24 @@ public class NoteEntity {
 
     public List<LinkEntity> getLinks() {
         return links;
+    }
+
+    @Transient
+    private boolean isNew = true;
+
+    @Override
+    public String getId() {
+        return path;
+    }
+
+    @Override
+    public boolean isNew() {
+        return isNew;
+    }
+
+    @PostLoad
+    @PostPersist
+    void markNotNew() {
+        isNew = false;
     }
 }

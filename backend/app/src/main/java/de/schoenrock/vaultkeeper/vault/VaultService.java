@@ -8,6 +8,7 @@ import de.schoenrock.vaultkeeper.parser.VaultReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
@@ -27,11 +28,13 @@ public class VaultService {
 
     private final VaultReader reader;
     private final VaultProperties properties;
+    private final ApplicationEventPublisher publisher;
     private volatile VaultSnapshot snapshot;
 
-    public VaultService(VaultReader reader, VaultProperties properties) {
+    public VaultService(VaultReader reader, VaultProperties properties, ApplicationEventPublisher publisher) {
         this.reader = reader;
         this.properties = properties;
+        this.publisher = publisher;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -53,6 +56,7 @@ public class VaultService {
         BacklinkIndex backlinks = new BacklinkIndex(notes, resolver);
         Instant loadedAt = Instant.now();
         VaultSnapshot loaded = new VaultSnapshot(notes, resolver, backlinks, loadedAt);
+        publisher.publishEvent(new VaultLoadedEvent(loaded));
         this.snapshot = loaded;
 
         log.info("Vault geladen: {} Notizen, {} Warnungen, {} Fehler in {} ms",
