@@ -5,3 +5,8 @@ management:
   endpoint:
     health:
       show-details: always
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/vaultkeeper
+    username: vaultkeeper
+    password: vaultkeeper
