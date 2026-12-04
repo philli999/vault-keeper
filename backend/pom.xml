@@ -22,7 +22,7 @@
 
     <properties>
         <java.version>25</java.version>
-        <!-- Sicherheits-Override, entfernen sobald Spring Boot Tomcat >= 11.0.29 mitbringt -->
         <tomcat.version>11.0.29</tomcat.version>
+        <postgresql.version>42.7.15</postgresql.version>
     </properties>
 </project>

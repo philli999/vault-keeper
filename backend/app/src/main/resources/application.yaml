@@ -3,11 +3,16 @@ spring:
     default: dev
   application:
     name: vault-keeper
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
 management:
   endpoints:
     web:
       exposure:
         include: health,info
+
 
 vaultkeeper:
   info:

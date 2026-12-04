@@ -18,7 +18,8 @@ class VaultHealthIndicatorTest {
     private VaultService serviceFor(Path path) {
         return new VaultService(
                 new VaultReader(Set.of()),
-                new VaultProperties(path.toString(), Set.of()));
+                new VaultProperties(path.toString(), Set.of()),
+                event -> {});
     }
 
     @Test
