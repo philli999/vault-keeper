@@ -11,6 +11,7 @@ public interface LinkRepository extends JpaRepository<LinkEntity, Long> {
     @Query("""
             select distinct l.source.path from LinkEntity l
             where l.targetPath = :path
+              and l.source.path <> :path
             order by l.source.path
             """)
     List<String> findBacklinkSources(@Param("path") String path);
