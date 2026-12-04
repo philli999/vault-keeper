@@ -86,8 +86,12 @@ Unter Windows heißt der Maven-Aufruf `mvnw` statt `./mvnw`.
 
 ## Nächste Schritte
 
-- Parser in Spring Boot einbinden und den Vault beim Start einlesen
-- Notizen in PostgreSQL speichern, mit Flyway-Migrationen
-- REST-API für Notizen, Suche und Backlinks
-- Angular-Oberfläche mit Detailansicht und Live-Updates bei Änderungen im Vault
-- Initiative-Tracker auf Basis der Monster- und NPC-Notizen
+## Roadmap
+
+**Fertig:** Parser, Spring Boot, Persistenz mit Postgres
+**In Arbeit:** REST-API
+**Geplant:** Angular-Frontend, Live-Sync, Initiative-Tracker, Graph-Ansicht, Deployment
+
+**Ideen danach:** unverlinkte Erwähnungen finden, Encounter-Builder,
+Spieleransicht fürs Handy. Details und weitere Ideen in den
+[Issues mit dem Label „enhancement“](../../issues?q=label%3Aenhancement).
