@@ -47,4 +47,14 @@ class VaultSyncIntegrationTest {
                         .as("Backlinks von %s", note.path())
                         .containsExactlyInAnyOrderElementsOf(snapshot.backlinks().sources(note.path())));
     }
+
+    @Test
+    void findsFemaleNpcsInDemoVault() {
+        assertThat(notes.findByFrontmatterField("gender", "female"))
+                .extracting(NoteEntity::getPath)
+                .containsExactlyInAnyOrder(
+                        "NPCs/Elsa Brandt.md",
+                        "NPCs/Mira Eisenhand.md",
+                        "NPCs/Mira Kuhnis.md");
+    }
 }
