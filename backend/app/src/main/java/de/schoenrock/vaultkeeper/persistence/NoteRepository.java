@@ -31,4 +31,22 @@ public interface NoteRepository extends JpaRepository<NoteEntity, String> {
         """)
     List<NoteEntity> findFiltered(@Param("category") String category,
                                   @Param("tag") String tag);
+
+    interface SearchHitView {
+        String getPath();
+        String getTitle();
+        String getCategory();
+        String getSnippet();
+    }
+
+    @Query(value = """
+        select path, title, category,
+               ts_headline('german', body, query,
+                           'StartSel=«, StopSel=», MaxWords=20, MinWords=8') as snippet
+        from note, websearch_to_tsquery('german', :q) as query
+        where search @@ query
+        order by ts_rank(search, query) desc, title
+        limit 20
+        """, nativeQuery = true)
+    List<SearchHitView> search(@Param("q") String q);
 }

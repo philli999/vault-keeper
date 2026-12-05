@@ -54,4 +54,10 @@ public class NoteQueryService {
                 note.getBody(),
                 linkViews, backlinks);
     }
+
+    public List<SearchHit> search(String q) {
+        return notes.search(q).stream()
+                .map(hit -> new SearchHit(hit.getPath(), hit.getTitle(), hit.getCategory(), hit.getSnippet()))
+                .toList();
+    }
 }

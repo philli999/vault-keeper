@@ -17,6 +17,7 @@ class NoteQueryServiceTest {
     @Autowired
     NoteQueryService service;
 
+
     @Test
     void listsAllNotesWithoutFilter() {
         assertThat(service.list(null, null)).hasSize(27);
@@ -72,5 +73,14 @@ class NoteQueryServiceTest {
     @Test
     void findReturnsEmptyForUnknownPath() {
         assertThat(service.find("gibt/es/nicht.md")).isEmpty();
+    }
+
+    @Test
+    void searchFindsDornbachFirst() {
+        assertThat(service.search("Dornbach"))
+                .isNotEmpty()
+                .first()
+                .extracting(SearchHit::path)
+                .isEqualTo("Orte/Dornbach.md");
     }
 }
