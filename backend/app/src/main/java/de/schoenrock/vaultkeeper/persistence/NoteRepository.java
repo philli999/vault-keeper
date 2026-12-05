@@ -21,4 +21,14 @@ public interface NoteRepository extends JpaRepository<NoteEntity, String> {
             """, nativeQuery = true)
     List<NoteEntity> findByFrontmatterField(@Param("key") String key,
                                             @Param("value") String value);
+
+    @EntityGraph(attributePaths = "tags")
+    @Query("""
+        select distinct n from NoteEntity n left join n.tags t
+        where (:category is null or n.category = :category)
+          and (:tag is null or t = :tag)
+        order by n.title
+        """)
+    List<NoteEntity> findFiltered(@Param("category") String category,
+                                  @Param("tag") String tag);
 }
