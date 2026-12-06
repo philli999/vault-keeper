@@ -151,4 +151,46 @@ class NoteRepositoryTest {
 
         assertThat(notes.findByFrontmatterField("gibt_es_nicht", "female")).isEmpty();
     }
+
+    private NoteEntity noteWithBody(String path, String title, String body) {
+        return new NoteEntity(path, title, "npc", Map.of("category", "npc"), body, Set.of());
+    }
+
+    @Test
+    void searchFindsGermanWordForms() {
+        saveAndClear(noteWithBody("NPCs/Greta.md", "Greta", "Die Müllerin wohnt an der alten Mühle."));
+
+        assertThat(notes.search("Mühlen"))
+                .extracting(NoteRepository.SearchHitView::getPath)
+                .containsExactly("NPCs/Greta.md");
+    }
+
+    @Test
+    void searchRanksTitleAboveBody() {
+        saveAndClear(
+                noteWithBody("NPCs/Jäger.md", "Jäger", "Der Jäger verfolgt einen Wolf."),
+                noteWithBody("Monster/Wolf.md", "Wolf", "Ein Raubtier aus dem Aschewald."));
+
+        assertThat(notes.search("Wolf"))
+                .extracting(NoteRepository.SearchHitView::getPath)
+                .containsExactly("Monster/Wolf.md", "NPCs/Jäger.md");
+    }
+
+    @Test
+    void searchSupportsExclusion() {
+        saveAndClear(
+                noteWithBody("A.md", "A", "Ein Wolf im Wald."),
+                noteWithBody("B.md", "B", "Ein Wolf und ein Goblin."));
+
+        assertThat(notes.search("wolf -goblin"))
+                .extracting(NoteRepository.SearchHitView::getPath)
+                .containsExactly("A.md");
+    }
+
+    @Test
+    void snippetMarksHitsWithGuillemets() {
+        saveAndClear(noteWithBody("A.md", "A", "Im Norden lebt ein Wolf."));
+
+        assertThat(notes.search("Wolf").getFirst().getSnippet()).contains("«Wolf»");
+    }
 }
