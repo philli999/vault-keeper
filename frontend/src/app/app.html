@@ -1,4 +1,15 @@
-<p>Backend: {{ backendStatus() }}</p>
+<mat-toolbar>
+  <a routerLink="/" class="brand">Vault Keeper</a>
+  <span class="spacer"></span>
+  <app-search-field />
+</mat-toolbar>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer>
+  <p>Backend: {{ backendStatus() }}</p>
 @if(backendInfo(); as info){
   <p>Projekt Name: {{ info.name }}, Version: {{ info.version }}</p>
 }
@@ -8,4 +19,7 @@
 @else {
   <p>Projektinfo konnte nicht geladen werden</p>
 }
-<router-outlet />
+</footer>
+
+
+

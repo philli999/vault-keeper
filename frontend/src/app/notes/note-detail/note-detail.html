@@ -1,0 +1,44 @@
+@if (note.isLoading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (notFound()) {
+  <p>Diese Notiz gibt es nicht.</p>
+  <a routerLink="/">Zur Übersicht</a>
+} @else if (note.error()) {
+  <p class="error">Die Notiz konnte nicht geladen werden.</p>
+} @else if (note.value(); as n) {
+  <header>
+    <h1>{{ n.title }}</h1>
+    @if (n.category) {
+      <span class="category">{{ n.category }}</span>
+    }
+    <mat-chip-set>
+      @for (tag of n.tags; track tag) {
+        <a mat-chip [routerLink]="['/']" [queryParams]="{ tag }">{{ tag }}</a>
+      }
+    </mat-chip-set>
+  </header>
+
+  @if (fields().length) {
+    <dl class="frontmatter">
+      @for (f of fields(); track f.key) {
+        <dt>{{ f.key }}</dt>
+        <dd>{{ f.value }}</dd>
+      }
+    </dl>
+  }
+
+  <article class="note-body" [innerHTML]="n.html" (click)="onBodyClick($event)"></article>
+
+  @if (n.backlinks.length) {
+    <section>
+      <h2>Verweise auf diese Notiz</h2>
+      <mat-nav-list>
+        @for (b of n.backlinks; track b.path) {
+          <a mat-list-item [routerLink]="'/notes/' + b.path">{{ b.title }}</a>
+        }
+      </mat-nav-list>
+    </section>
+  }
+}

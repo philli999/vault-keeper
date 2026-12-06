@@ -1,0 +1,32 @@
+<mat-chip-set class="filters">
+    <a mat-chip routerLink="/" [highlighted]="!category() && !tag()">Alle</a>
+    @for (c of categories; track c.key) {
+    <a mat-chip routerLink="/" [queryParams]="{ category: c.key }" [highlighted]="category() === c.key">{{ c.label
+        }}</a>
+    }
+    @if (tag()) {
+    <a mat-chip routerLink="/" highlighted>#{{ tag() }} ✕</a>
+    }
+</mat-chip-set>
+
+@if (notes.isLoading()) {
+<mat-progress-bar mode="indeterminate" />
+}
+
+@if (notes.error()) {
+<p class="error">Die Notizen konnten nicht geladen werden.</p>
+} @else {
+<mat-nav-list>
+    @for (note of notes.value(); track note.path) {
+    <a mat-list-item [routerLink]="'/notes/' + note.path">
+        <span matListItemTitle>{{ note.title }}</span>
+        <span matListItemLine>
+            {{ categoryLabel(note.category) }}
+            @for (t of note.tags; track t) { · #{{ t }} }
+        </span>
+    </a>
+    } @empty {
+    <p>Keine Notizen gefunden.</p>
+    }
+</mat-nav-list>
+}
