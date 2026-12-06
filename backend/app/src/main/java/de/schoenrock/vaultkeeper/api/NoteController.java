@@ -1,6 +1,8 @@
 package de.schoenrock.vaultkeeper.api;
 
-import jakarta.validation.constraints.Max;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Size;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -10,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+@Tag(name = "Notitzen")
 @RestController
 @RequestMapping("/api/notes")
 public class NoteController {
@@ -27,6 +30,11 @@ public class NoteController {
         return notes.list(category, tag);
     }
 
+    @Operation(
+            summary = "Eine Notiz mit gerendertem HTML, Links und Backlinks",
+            description = "Der Pfad ist der relative Pfad der Notiz im Vault und darf Schrägstriche "
+                    + "enthalten, z. B. `NPCs/Elsa Brandt.md`. Leerzeichen als `%20` kodieren.")
+    @ApiResponse(responseCode = "404", description = "Keine Notiz unter diesem Pfad")
     @GetMapping("/{*path}")
     public NoteDetail get(@PathVariable String path) {
         String notePath = path.substring(1);

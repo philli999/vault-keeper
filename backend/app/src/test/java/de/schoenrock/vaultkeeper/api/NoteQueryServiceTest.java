@@ -83,4 +83,14 @@ class NoteQueryServiceTest {
                 .extracting(SearchHit::path)
                 .isEqualTo("Orte/Dornbach.md");
     }
+
+    @Test
+    void rendersWikilinksInDemoVault() {
+        String html = service.find("NPCs/Elsa Brandt.md").orElseThrow().html();
+
+        assertThat(html)
+                .contains("href=\"/notes/NPCs/Harbin%20Oster.md\"")
+                .contains(">Harbin Oster</a>")
+                .doesNotContain("[[");
+    }
 }
