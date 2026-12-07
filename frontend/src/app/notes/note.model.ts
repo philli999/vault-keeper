@@ -14,6 +14,7 @@ export interface LinkView {
   target: string;
   displayText: string | null;
   targetPath: string | null;
+  field: string | null;
 }
 
 export interface NoteDetail {

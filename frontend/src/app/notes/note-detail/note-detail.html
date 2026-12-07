@@ -44,7 +44,12 @@
         <dl>
           @for (f of fields(); track f.key) {
           <dt>{{ f.label }}</dt>
-          <dd>{{ f.value }}</dd>
+          <dd>
+            @for (p of f.parts; track $index) {
+            @if (p.path) { <a [routerLink]="'/notes/' + p.path">{{ p.text }}</a> } @else { {{ p.text }} }
+            @if (!$last) { , }
+            }
+          </dd>
           }
         </dl>
       </mat-card-content>

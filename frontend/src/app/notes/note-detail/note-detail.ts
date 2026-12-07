@@ -10,6 +10,7 @@ import { fieldLabel } from '../field-labels';
 import { MatCardModule } from '@angular/material/card';
 import { categoryLabel } from '../categories';
 import { STAT_KEYS, StatBlock } from '../stat-block/stat-block';
+import { LinkView } from '../note.model';
 
 @Component({
   imports: [MatProgressBarModule, MatChipsModule, MatListModule, MatCardModule, RouterLink, StatBlock],
@@ -30,11 +31,19 @@ export class NoteDetail {
   notFound = computed(() =>
     (this.note.error() as HttpErrorResponse | undefined)?.status === 404);
 
-  fields = computed(() =>
-    Object.entries(this.note.hasValue() ? this.note.value().frontmatter : {})
+  fields = computed(() => {
+    if (!this.note.hasValue()) {
+      return [];
+    }
+    const note = this.note.value();
+    return Object.entries(note.frontmatter)
       .filter(([key, value]) => !HIDDEN_KEYS.has(key) && !STAT_KEYS.has(key) && value != null && value !== '')
-      .map(([key, value]) => ({ key, label: fieldLabel(key), value: formatValue(value) })),
-  );
+      .map(([key, value]) => ({
+        key,
+        label: fieldLabel(key),
+        parts: toParts(value, note.links.filter(l => l.field === key)),
+      }));
+  });
 
   constructor() {
     effect(() => {
@@ -54,13 +63,25 @@ export class NoteDetail {
   }
 }
 
-const WIKILINK = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?]]/g;
-
 const HIDDEN_KEYS = new Set(['category', 'aliases', 'tags']);
+interface FieldPart {
+  text: string;
+  path?: string;
+}
 
-function formatValue(value: unknown): string {
+const WIKILINK = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?]]/g;
+const SINGLE_WIKILINK = /^\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?]]$/;
+
+function toParts(value: unknown, links: LinkView[]): FieldPart[] {
   if (Array.isArray(value)) {
-    return value.map(formatValue).join(', ');
+    return value.flatMap(element => toParts(element, links));
   }
-  return String(value).replace(WIKILINK, (_, target, alias) => alias ?? target);
+  const text = String(value).trim();
+  const match = SINGLE_WIKILINK.exec(text);
+  if (!match) {
+    return [{ text: text.replace(WIKILINK, (_, target, alias) => alias ?? target) }];
+  }
+  const [, target, alias] = match;
+  const link = links.find(l => l.target === target.trim());
+  return [{ text: alias ?? target, path: link?.targetPath ?? undefined }];
 }

@@ -45,7 +45,7 @@ public class NoteQueryService {
 
     private NoteDetail toDetail(NoteEntity note) {
         List<LinkView> linkViews = note.getLinks().stream()
-                .map(link -> new LinkView(link.getTarget(), link.getDisplayText(), link.getTargetPath()))
+                .map(link -> new LinkView(link.getTarget(), link.getDisplayText(), link.getTargetPath(), link.getField()))
                 .toList();
 
         Map<String, String> targets = note.getLinks().stream()
