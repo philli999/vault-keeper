@@ -9,9 +9,10 @@ import { MatListModule } from '@angular/material/list';
 import { fieldLabel } from '../field-labels';
 import { MatCardModule } from '@angular/material/card';
 import { categoryLabel } from '../categories';
+import { STAT_KEYS, StatBlock } from '../stat-block/stat-block';
 
 @Component({
-  imports: [MatProgressBarModule, MatChipsModule, MatListModule, MatCardModule, RouterLink],
+  imports: [MatProgressBarModule, MatChipsModule, MatListModule, MatCardModule, RouterLink, StatBlock],
   selector: 'app-note-detail',
   styleUrl: './note-detail.scss',
   templateUrl: './note-detail.html',
@@ -31,7 +32,7 @@ export class NoteDetail {
 
   fields = computed(() =>
     Object.entries(this.note.hasValue() ? this.note.value().frontmatter : {})
-      .filter(([key, value]) => !HIDDEN_KEYS.has(key) && value != null && value !== '')
+      .filter(([key, value]) => !HIDDEN_KEYS.has(key) && !STAT_KEYS.has(key) && value != null && value !== '')
       .map(([key, value]) => ({ key, label: fieldLabel(key), value: formatValue(value) })),
   );
 

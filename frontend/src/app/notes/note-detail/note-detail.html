@@ -40,7 +40,7 @@
         <mat-card-subtitle>{{ categoryLabel(n.category) }}</mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
-        <!-- Teil 4: hier kommt später <app-stat-block> hin -->
+        <app-stat-block [frontmatter]="n.frontmatter" />
         <dl>
           @for (f of fields(); track f.key) {
           <dt>{{ f.label }}</dt>
