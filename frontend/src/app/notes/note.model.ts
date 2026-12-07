@@ -1,0 +1,36 @@
+export interface NoteSummary {
+  path: string;
+  title: string;
+  category: string | null;
+  tags: string[];
+}
+
+export interface NoteRef {
+  path: string;
+  title: string;
+}
+
+export interface LinkView {
+  target: string;
+  displayText: string | null;
+  targetPath: string | null;
+  field: string | null;
+}
+
+export interface NoteDetail {
+  path: string;
+  title: string;
+  category: string | null;
+  frontmatter: Record<string, unknown>;
+  tags: string[];
+  html: string;
+  links: LinkView[];
+  backlinks: NoteRef[];
+}
+
+export interface SearchHit {
+  path: string;
+  title: string;
+  category: string | null;
+  snippet: string;
+}

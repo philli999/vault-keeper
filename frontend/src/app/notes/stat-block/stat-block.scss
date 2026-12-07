@@ -1,0 +1,25 @@
+.stat-block {
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 0;
+  margin-bottom: 12px;
+  border-block: 3px solid var(--mat-sys-primary);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.label {
+  font: var(--mat-sys-label-small);
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.value {
+  font: var(--mat-sys-title-large);
+  color: var(--mat-sys-primary);
+}

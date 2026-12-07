@@ -1,0 +1,38 @@
+@if (tag()) {
+  <mat-chip-set class="filters">
+    <a mat-chip routerLink="/" highlighted>#{{ tag() }} ✕</a>
+  </mat-chip-set>
+}
+
+@if (notes.isLoading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (notes.error()) {
+  <p class="error">Die Notizen konnten nicht geladen werden.</p>
+} @else {
+  <div class="cards">
+    @for (note of notes.value(); track note.path) {
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>{{ categoryIcon(note.category) }}</mat-icon>
+          <mat-card-title>
+            <a class="title" [routerLink]="'/notes/' + note.path">{{ note.title }}</a>
+          </mat-card-title>
+          <mat-card-subtitle>{{ categoryLabel(note.category) }}</mat-card-subtitle>
+        </mat-card-header>
+        @if (note.tags.length) {
+          <mat-card-content>
+            <mat-chip-set>
+              @for (t of note.tags; track t) {
+                <a mat-chip routerLink="/" [queryParams]="{ tag: t }">#{{ t }}</a>
+              }
+            </mat-chip-set>
+          </mat-card-content>
+        }
+      </mat-card>
+    } @empty {
+      <p>Keine Notizen gefunden.</p>
+    }
+  </div>
+}

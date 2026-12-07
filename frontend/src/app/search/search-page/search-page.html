@@ -1,0 +1,27 @@
+@if (tooShort()) {
+  <p>Gib mindestens 2 Zeichen ein.</p>
+} @else if (hits.error()) {
+  <p class="error">Die Suche ist fehlgeschlagen.</p>
+} @else {
+  @if (hits.isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <mat-nav-list>
+    @for (hit of hits.value(); track hit.path) {
+  <a mat-list-item lines="3" [routerLink]="'/notes/' + hit.path">
+    <span matListItemTitle>{{ hit.title }}</span>
+    <span matListItemLine>{{ hit.category }}</span>
+    <span matListItemLine>
+      @for (part of splitSnippet(hit.snippet); track $index) {
+        @if (part.hit) { <mark>{{ part.text }}</mark> } @else { {{ part.text }} }
+      }
+    </span>
+  </a>
+}
+@empty {
+      @if (!hits.isLoading()) {
+        <p>Keine Treffer für „{{ q() }}“.</p>
+      }
+    }
+  </mat-nav-list>
+}

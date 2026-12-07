@@ -1,12 +1,21 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterOutlet } from '@angular/router';
+import { RouterOutlet, RouterLink } from '@angular/router';
 import { map, catchError, of } from 'rxjs';
 import { AppInfo } from './info/app-info';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { SearchField } from './search/search-field/search-field';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatIconModule } from '@angular/material/icon';
+import { MatListModule, MatNavList } from '@angular/material/list';
+import { MatButtonModule } from '@angular/material/button';
+import { CATEGORIES } from './notes/categories';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouterLink, MatToolbarModule, MatSidenavModule,
+            MatListModule, MatIconModule, MatButtonModule, SearchField],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -14,6 +23,12 @@ import { AppInfo } from './info/app-info';
 export class App {
   private http = inject(HttpClient);
 
+  protected categories = CATEGORIES;
+
+  isHandset = toSignal(
+    inject(BreakpointObserver).observe(Breakpoints.Handset).pipe(map(r => r.matches)),
+    { initialValue: false },
+  );
   backendStatus = toSignal(
     this.http.get<{ status: string }>('/actuator/health').pipe(
       map(r => r.status),

@@ -1,0 +1,10 @@
+@if (stats().length) {
+  <div class="stat-block">
+    @for (s of stats(); track s.key) {
+      <div class="stat" [title]="s.label">
+        <span class="label">{{ s.short }}</span>
+        <span class="value">{{ s.value }}</span>
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,29 @@
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  align-items: start;
+}
+
+.main-column { min-width: 0; }
+
+.infobox dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.infobox dt {
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.infobox dd {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  aside { order: -1; }
+  .detail { grid-template-columns: 1fr; }
+}
