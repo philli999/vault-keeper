@@ -6,9 +6,12 @@ import { NoteApi } from '../note-api';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatListModule } from '@angular/material/list';
+import { fieldLabel } from '../field-labels';
+import { MatCardModule } from '@angular/material/card';
+import { categoryLabel } from '../categories';
 
 @Component({
-  imports: [MatProgressBarModule, MatChipsModule, MatListModule, RouterLink],
+  imports: [MatProgressBarModule, MatChipsModule, MatListModule, MatCardModule, RouterLink],
   selector: 'app-note-detail',
   styleUrl: './note-detail.scss',
   templateUrl: './note-detail.html',
@@ -18,6 +21,8 @@ export class NoteDetail {
   private router = inject(Router);
   private title = inject(Title);
 
+  protected categoryLabel = categoryLabel;
+
   path = input.required<string>();
   note = this.api.detail(this.path);
 
@@ -25,16 +30,15 @@ export class NoteDetail {
     (this.note.error() as HttpErrorResponse | undefined)?.status === 404);
 
   fields = computed(() =>
-    Object.entries(this.note.value()?.frontmatter ?? {})
+    Object.entries(this.note.hasValue() ? this.note.value().frontmatter : {})
       .filter(([key, value]) => !HIDDEN_KEYS.has(key) && value != null && value !== '')
-      .map(([key, value]) => ({ key, value: formatValue(value) })),
+      .map(([key, value]) => ({ key, label: fieldLabel(key), value: formatValue(value) })),
   );
-  
+
   constructor() {
     effect(() => {
-      const note = this.note.value();
-      if (note) {
-        this.title.setTitle(`${note.title} – Vault Keeper`);
+      if (this.note.hasValue()) {
+        this.title.setTitle(`${this.note.value().title} – Vault Keeper`);
       }
     });
   }

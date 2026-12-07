@@ -6,9 +6,16 @@ import { map, catchError, of } from 'rxjs';
 import { AppInfo } from './info/app-info';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { SearchField } from './search/search-field/search-field';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatIconModule } from '@angular/material/icon';
+import { MatListModule, MatNavList } from '@angular/material/list';
+import { MatButtonModule } from '@angular/material/button';
+import { CATEGORIES } from './notes/categories';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, MatToolbarModule, SearchField],
+  imports: [RouterOutlet, RouterLink, MatToolbarModule, MatSidenavModule,
+            MatListModule, MatIconModule, MatButtonModule, SearchField],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -16,6 +23,12 @@ import { SearchField } from './search/search-field/search-field';
 export class App {
   private http = inject(HttpClient);
 
+  protected categories = CATEGORIES;
+
+  isHandset = toSignal(
+    inject(BreakpointObserver).observe(Breakpoints.Handset).pipe(map(r => r.matches)),
+    { initialValue: false },
+  );
   backendStatus = toSignal(
     this.http.get<{ status: string }>('/actuator/health').pipe(
       map(r => r.status),

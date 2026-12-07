@@ -5,9 +5,12 @@ import { MatListModule } from '@angular/material/list';
 import { RouterLink } from '@angular/router';
 import { MatChipsModule } from '@angular/material/chips';
 import { CATEGORIES, categoryLabel } from '../categories';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { categoryIcon } from '../categories';
 
 @Component({
-  imports: [MatListModule, MatProgressBarModule, RouterLink, MatChipsModule],
+  imports: [MatListModule, MatProgressBarModule, RouterLink, MatChipsModule, MatCardModule, MatIconModule],
   selector: 'app-note-list',
   styleUrl: './note-list.scss',
   templateUrl: './note-list.html',
@@ -17,6 +20,7 @@ export class NoteList {
 
   protected categories = CATEGORIES;
   protected categoryLabel = categoryLabel;
+  protected categoryIcon = categoryIcon;
 
 
   category = input<string>();
