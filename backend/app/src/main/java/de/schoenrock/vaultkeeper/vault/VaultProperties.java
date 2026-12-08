@@ -6,13 +6,15 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
 
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Set;
 
 @Validated
 @ConfigurationProperties(prefix = "vaultkeeper.vault")
 public record VaultProperties(
         @NotBlank String path,
-        @DefaultValue("z_compendium") Set<String> ignoredFolders) {
+        @DefaultValue("z_compendium") Set<String> ignoredFolders,
+        @DefaultValue("500ms") Duration debounce) {
 
     public Path vaultPath() {
         return Path.of(path);

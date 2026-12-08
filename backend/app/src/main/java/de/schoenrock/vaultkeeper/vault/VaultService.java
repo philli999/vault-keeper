@@ -80,4 +80,8 @@ public class VaultService {
         return snapshot().orElseThrow(
                 () -> new IllegalStateException("Vault ist noch nicht geladen"));
     }
+
+    public void apply(VaultChanges changes) {
+        log.info("{} Dateien geändert, alles neu laden: {}", changes.files().size(), changes.fullReload());
+    }
 }

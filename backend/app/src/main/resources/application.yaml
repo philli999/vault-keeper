@@ -23,3 +23,5 @@ vaultkeeper:
     version: '@project.version@'
   vault:
     ignored-folders: z_compendium
+    watch: true
+    debounce: 500ms
