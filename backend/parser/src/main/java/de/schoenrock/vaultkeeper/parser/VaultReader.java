@@ -24,15 +24,15 @@ public class VaultReader {
         try (Stream<Path> paths = Files.walk(vaultRoot)) {
             return paths
                     .filter(Files::isRegularFile)
-                    .filter(p -> p.getFileName().toString().endsWith(".md"))
-                    .filter(p -> !isIgnored(vaultRoot.relativize(p)))
+                    .filter(p -> isNote(vaultRoot, p))
                     .map(p -> readNote(vaultRoot, p))
                     .sorted(Comparator.comparing(ParsedNote::path))
                     .toList();
         }
     }
 
-    private boolean isIgnored(Path relative) {
+    public boolean isIgnored(Path vaultRoot, Path path) {
+        Path relative = vaultRoot.relativize(path);
         for (Path part : relative) {
             String name = part.toString();
             if (name.equals(".obsidian") || ignoredFolders.contains(name)) {
@@ -42,8 +42,13 @@ public class VaultReader {
         return false;
     }
 
-    private ParsedNote readNote(Path vaultRoot, Path file) {
-        String relativePath = vaultRoot.relativize(file).toString().replace("\\", "/");
+    public boolean isNote(Path vaultRoot, Path file) {
+        return file.getFileName().toString().endsWith(".md")
+                && !isIgnored(vaultRoot, file);
+    }
+
+    public ParsedNote readNote(Path vaultRoot, Path file) {
+        String relativePath = relativePath(vaultRoot, file);
         try {
             String content = Files.readString(file, StandardCharsets.UTF_8);
             return parser.parse(relativePath, content);
@@ -52,6 +57,10 @@ public class VaultReader {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    public String relativePath(Path vaultRoot, Path file){
+        return vaultRoot.relativize(file).toString().replace("\\", "/");
     }
 
 
