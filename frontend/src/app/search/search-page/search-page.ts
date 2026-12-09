@@ -4,6 +4,8 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatListModule } from '@angular/material/list';
 import { splitSnippet } from '../snippet/snippet';
 import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { VaultEvents } from '../../shared/vault-events';
 
 @Component({
   imports: [MatProgressBarModule, MatListModule, RouterLink],
@@ -19,4 +21,10 @@ export class SearchPage {
   q = input<string>();
   tooShort = computed(() => (this.q() ?? '').trim().length < 2);
   hits = this.api.search(() => this.q() ?? '');
+
+  constructor() {
+  inject(VaultEvents).changes$.pipe(
+    takeUntilDestroyed(),
+  ).subscribe(() => this.hits.reload());
+}
 }

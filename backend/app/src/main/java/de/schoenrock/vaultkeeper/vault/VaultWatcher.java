@@ -85,8 +85,10 @@ class VaultWatcher implements SmartLifecycle {
                         log.warn("Ereignis in {} konnte nicht verarbeitet werden", dir, e);
                     }
                 }
+
                 if (!key.reset()) {
                     dirs.remove(key);
+                    debouncer.requestFullReload();
                 }
             }
         } catch (ClosedWatchServiceException | InterruptedException e) {

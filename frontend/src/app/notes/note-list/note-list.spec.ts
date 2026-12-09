@@ -4,6 +4,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { NoteList } from './note-list';
 import { NoteSummary } from '../note.model';
+import { signal } from '@angular/core';
+import { Subject } from 'rxjs';
+import { VaultEvents, VaultChange } from '../../shared/vault-events';
 
 describe('NoteList', () => {
   let fixture: ComponentFixture<NoteList>;
@@ -12,7 +15,7 @@ describe('NoteList', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [NoteList],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: VaultEvents, useValue: { changes$: new Subject<VaultChange>(), connected: signal(false) } },],
     });
     httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(NoteList);

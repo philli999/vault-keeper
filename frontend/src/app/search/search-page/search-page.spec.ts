@@ -4,6 +4,9 @@ import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@a
 import { provideRouter } from '@angular/router';
 import { SearchPage } from './search-page';
 import { SearchHit } from '../../notes/note.model';
+import { signal } from '@angular/core';
+import { Subject } from 'rxjs';
+import { VaultEvents, VaultChange } from '../../shared/vault-events';
 
 const hits: SearchHit[] = [
   { path: 'Orte/Alte Mühle.md', title: 'Alte Mühle', category: 'location',
@@ -17,7 +20,7 @@ describe('SearchPage', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [SearchPage],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: VaultEvents, useValue: { changes$: new Subject<VaultChange>(), connected: signal(false) } },],
     });
     httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(SearchPage);

@@ -4,6 +4,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter, Router } from '@angular/router';
 import { NoteDetail } from './note-detail';
 import { NoteDetail as NoteDetailDto } from '../note.model';
+import { Subject } from 'rxjs';
+import { VaultChange, VaultEvents } from '../../shared/vault-events';
+import { signal } from '@angular/core';
 
 const URL = '/api/notes/NPCs/Elsa%20Brandt.md';
 
@@ -21,11 +24,16 @@ const elsa: NoteDetailDto = {
 describe('NoteDetail', () => {
   let fixture: ComponentFixture<NoteDetail>;
   let httpMock: HttpTestingController;
+  let changes: Subject<VaultChange>;
 
   beforeEach(() => {
+    changes = new Subject<VaultChange>();
     TestBed.configureTestingModule({
       imports: [NoteDetail],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
+        { provide: VaultEvents, useValue: { changes$: changes, connected: signal(false) } },
+      ],
     });
     httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(NoteDetail);
@@ -73,5 +81,24 @@ describe('NoteDetail', () => {
     const el = await respond({ ...elsa, backlinks: [] });
 
     expect(el.textContent).not.toContain('Verweise auf diese Notiz');
+  });
+
+  it('lädt neu, wenn sich die Notiz ändert', async () => {
+    await respond(elsa);
+
+    changes.next({ upserted: ['NPCs/Elsa Brandt.md'], removed: [], full: false });
+    TestBed.tick();
+    httpMock.expectOne(URL).flush({ ...elsa, title: 'Elsa Brandt (neu)' });
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('(neu)');
+  });
+
+  it('lädt nicht neu, wenn sich eine andere Notiz ändert', async () => {
+    await respond(elsa);
+
+    changes.next({ upserted: ['Orte/Dornbach.md'], removed: [], full: false });
+    TestBed.tick();
+    // keine zweite Anfrage: verify() im afterEach prüft das
   });
 });
