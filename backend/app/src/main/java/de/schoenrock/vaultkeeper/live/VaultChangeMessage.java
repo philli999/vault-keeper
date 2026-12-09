@@ -1,4 +1,6 @@
 package de.schoenrock.vaultkeeper.live;
 
-public record VaultChangeMessage() {
-}
+import java.util.Set;
+
+public record VaultChangeMessage(Set<String> upserted, Set<String> removed, boolean full) {}
+
