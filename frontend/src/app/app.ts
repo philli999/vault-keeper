@@ -8,20 +8,23 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { SearchField } from './search/search-field/search-field';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatIconModule } from '@angular/material/icon';
-import { MatListModule, MatNavList } from '@angular/material/list';
+import { MatListModule } from '@angular/material/list';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatButtonModule } from '@angular/material/button';
 import { CATEGORIES } from './notes/categories';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { VaultEvents } from './shared/vault-events';
 
 @Component({
   imports: [RouterOutlet, RouterLink, MatToolbarModule, MatSidenavModule,
-            MatListModule, MatIconModule, MatButtonModule, SearchField],
+    MatListModule, MatIconModule, MatButtonModule, MatTooltipModule, SearchField],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
 export class App {
   private http = inject(HttpClient);
+  protected connected = inject(VaultEvents).connected;
 
   protected categories = CATEGORIES;
 

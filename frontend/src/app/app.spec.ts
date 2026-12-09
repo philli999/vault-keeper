@@ -3,16 +3,22 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { App } from './app';
 import { provideRouter } from '@angular/router';
+import { signal } from '@angular/core';
+import { Subject } from 'rxjs';
+import { VaultEvents, VaultChange } from './shared/vault-events';
 
 describe('App', () => {
   let httpMock: HttpTestingController;
+  const connected = signal(true);
+
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: VaultEvents, useValue: { changes$: new Subject<VaultChange>(), connected } },],
     }).compileComponents();
     httpMock = TestBed.inject(HttpTestingController);
+    connected.set(true);
   });
 
   afterEach(() => httpMock.verify());
@@ -49,4 +55,17 @@ describe('App', () => {
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain('Projektinfo konnte nicht geladen werden');
   });
+
+  it('zeigt an, wenn die Live-Verbindung fehlt', async () => {
+  const fixture = TestBed.createComponent(App);
+  httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
+  httpMock.expectOne('/api/info').flush({ name: 'Test', version: '1' });
+
+  connected.set(false);
+  await fixture.whenStable();
+
+  const icon = fixture.nativeElement.querySelector('.live-status');
+  expect(icon.textContent).toContain('sync_problem');
+  expect(icon.classList).toContain('offline');
+});
 });

@@ -7,6 +7,15 @@
   <a routerLink="/" class="brand">Vault Keeper</a>
   <span class="spacer"></span>
   <app-search-field />
+
+  <mat-icon
+  class="live-status"
+  [class.offline]="!connected()"
+  [matTooltip]="connected() ? 'Live-Updates aktiv' : 'Keine Verbindung zum Server'"
+  [attr.aria-label]="connected() ? 'Live-Updates aktiv' : 'Keine Verbindung zum Server'">
+  {{ connected() ? 'sync' : 'sync_problem' }}
+</mat-icon>
+
 </mat-toolbar>
 
 <mat-sidenav-container class="shell">
