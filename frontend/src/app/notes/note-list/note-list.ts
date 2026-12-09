@@ -8,6 +8,8 @@ import { CATEGORIES, categoryLabel } from '../categories';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { categoryIcon } from '../categories';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { VaultEvents } from '../../shared/vault-events';
 
 @Component({
   imports: [MatListModule, MatProgressBarModule, RouterLink, MatChipsModule, MatCardModule, MatIconModule],
@@ -27,4 +29,10 @@ export class NoteList {
   tag = input<string>();
 
   notes = this.api.list(this.category, this.tag);
+
+  constructor() {
+  inject(VaultEvents).changes$.pipe(
+    takeUntilDestroyed(),
+  ).subscribe(() => this.notes.reload());
+}
 }

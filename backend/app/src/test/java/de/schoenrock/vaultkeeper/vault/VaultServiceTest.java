@@ -7,6 +7,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -17,7 +18,7 @@ class VaultServiceTest {
     private VaultService serviceFor(Path path) {
         return new VaultService(
                 new VaultReader(Set.of()),
-                new VaultProperties(path.toString(), Set.of()),
+                new VaultProperties(path.toString(), Set.of(), Duration.ZERO),
                 event -> {});
     }
 

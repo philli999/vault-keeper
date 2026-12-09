@@ -11,6 +11,10 @@ import { MatCardModule } from '@angular/material/card';
 import { categoryLabel } from '../categories';
 import { STAT_KEYS, StatBlock } from '../stat-block/stat-block';
 import { LinkView } from '../note.model';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
+import { VaultEvents } from '../../shared/vault-events';
+import {MatSnackBar} from '@angular/material/snack-bar';
 
 @Component({
   imports: [MatProgressBarModule, MatChipsModule, MatListModule, MatCardModule, RouterLink, StatBlock],
@@ -22,6 +26,8 @@ export class NoteDetail {
   private api = inject(NoteApi);
   private router = inject(Router);
   private title = inject(Title);
+  private snackBar = inject(MatSnackBar);
+private reloadPending = false;
 
   protected categoryLabel = categoryLabel;
 
@@ -46,6 +52,26 @@ export class NoteDetail {
   });
 
   constructor() {
+
+    inject(VaultEvents).changes$.pipe(
+      filter(c => c.full || c.upserted.includes(this.path()) || c.removed.includes(this.path())),
+      takeUntilDestroyed(),
+    ).subscribe(() => {
+      this.reloadPending = true;
+      this.note.reload();
+    });
+
+    effect(() => {
+      const status = this.note.status();
+      if (!this.reloadPending || status === 'reloading' || status === 'loading') {
+        return;
+      }
+      this.reloadPending = false;
+      if (status === 'resolved') {
+        this.snackBar.open('Notiz wurde aktualisiert', undefined, { duration: 2000 });
+      }
+    });
+
     effect(() => {
       if (this.note.hasValue()) {
         this.title.setTitle(`${this.note.value().title} – Vault Keeper`);

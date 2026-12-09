@@ -65,10 +65,60 @@ class VaultReaderTest {
                 .containsExactly(Severity.ERROR);
     }
 
-    private void write(String relativePath, String content) throws IOException {
+    @Test
+    void erkenntNotizenAnEndungUndOrdner() {
+        assertThat(reader.isNote(vault, vault.resolve("Orte/Dornbach.md"))).isTrue();
+        assertThat(reader.isNote(vault, vault.resolve("Bild.png"))).isFalse();
+        assertThat(reader.isNote(vault, vault.resolve(".obsidian/workspace.json"))).isFalse();
+        assertThat(reader.isNote(vault, vault.resolve(".obsidian/notiz.md"))).isFalse();
+        assertThat(reader.isNote(vault, vault.resolve("z_compendium/Bestiarium/Wolf.md"))).isFalse();
+    }
+
+    @Test
+    void erkenntAuchGeloeschteDateienAlsNotiz() throws IOException {
+        Path file = write("Weg.md", "# Weg");
+        Files.delete(file);
+
+        assertThat(reader.isNote(vault, file)).isTrue();
+    }
+
+    @Test
+    void wurzelordnerIstNichtIgnoriert() {
+        assertThat(reader.isIgnored(vault, vault)).isFalse();
+    }
+
+    @Test
+    void ordnerOberhalbDesVaultsZaehlenNicht() throws IOException {
+        Path inIgnoriertemOrdner = vault.resolve("z_compendium/mein-vault");
+        Files.createDirectories(inIgnoriertemOrdner);
+
+        assertThat(reader.isNote(inIgnoriertemOrdner, inIgnoriertemOrdner.resolve("Notiz.md"))).isTrue();
+    }
+
+    @Test
+    void relativerPfadBenutztImmerSchraegstriche() {
+        assertThat(reader.relativePath(vault, vault.resolve("NPCs").resolve("Elsa Brandt.md")))
+                .isEqualTo("NPCs/Elsa Brandt.md");
+    }
+
+    @Test
+    void einzelneNotizGleichtDerAusDemGanzenVault() throws IOException {
+        Path file = write("NPCs/Elsa.md", "---\ncategory: npc\nlocation: \"[[Dornbach]]\"\n---\nKennt [[Harbin]].");
+        write("Orte/Dornbach.md", "# Dornbach");
+
+        ParsedNote einzeln = reader.readNote(vault, file);
+        ParsedNote ausDemVault = reader.read(vault).stream()
+                .filter(n -> n.path().equals("NPCs/Elsa.md"))
+                .findFirst().orElseThrow();
+
+        assertThat(einzeln).isEqualTo(ausDemVault);
+    }
+
+    private Path write(String relativePath, String content) throws IOException {
         Path file = vault.resolve(relativePath);
         Files.createDirectories(file.getParent());
         Files.writeString(file, content, StandardCharsets.UTF_8);
+        return file;
     }
 
 }

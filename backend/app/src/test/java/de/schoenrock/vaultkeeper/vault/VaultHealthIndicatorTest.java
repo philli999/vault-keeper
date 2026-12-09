@@ -9,6 +9,7 @@ import org.springframework.boot.health.contributor.Status;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -18,7 +19,7 @@ class VaultHealthIndicatorTest {
     private VaultService serviceFor(Path path) {
         return new VaultService(
                 new VaultReader(Set.of()),
-                new VaultProperties(path.toString(), Set.of()),
+                new VaultProperties(path.toString(), Set.of(), Duration.ZERO),
                 event -> {});
     }
 

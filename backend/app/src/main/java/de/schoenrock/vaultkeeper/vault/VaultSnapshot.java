@@ -8,6 +8,7 @@ import de.schoenrock.vaultkeeper.parser.Severity;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 public record VaultSnapshot(
@@ -32,6 +33,14 @@ public record VaultSnapshot(
                 .filter(issue -> issue.severity() == severity)
                 .count();
     }
+
+    public Optional<ParsedNote> find(String path) {
+        return notes.stream()
+                .filter(note -> note.path().equals(path))
+                .findFirst();
+    }
+
+
 
     public long errors() {
         return count(Severity.ERROR);
