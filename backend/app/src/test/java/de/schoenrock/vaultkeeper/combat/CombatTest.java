@@ -2,6 +2,7 @@ package de.schoenrock.vaultkeeper.combat;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.List;
 import java.util.UUID;
@@ -190,6 +191,56 @@ class CombatTest {
         assertThatThrownBy(() -> combat.damage(UUID.randomUUID(), 1))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Unbekannter Kampfteilnehmer");
+    }
+
+    // 8.2: Befehle
+
+    @Test
+    void jederBefehlErhoehtDieVersion() {
+        Combat combat = Combat.empty()
+                .apply(new CombatCommand.AddCombatant("Mira", Side.PARTY, 10, 0, 20, 16, false, null))
+                .apply(new CombatCommand.Start());
+
+        assertThat(combat.version()).isEqualTo(2);
+    }
+
+    @Test
+    void neuerTeilnehmerStartetMitVollenTp() {
+        Combat combat = Combat.empty()
+                .apply(new CombatCommand.AddCombatant("Goblin", Side.ENEMY, 12, 2, 7, 15, true, "Monster/Goblin.md"));
+
+        Combatant goblin = byName(combat, "Goblin");
+        assertThat(goblin.hp()).isEqualTo(7);
+        assertThat(goblin.hidden()).isTrue();
+        assertThat(goblin.notePath()).isEqualTo("Monster/Goblin.md");
+    }
+
+    @Test
+    void versteckenLaesstSichUmschalten() {
+        Combat combat = combatOf(enemy("Goblin", 5, 0));
+        UUID goblin = idOf(combat, "Goblin");
+
+        combat = combat.apply(new CombatCommand.SetHidden(goblin, true));
+
+        assertThat(byName(combat, "Goblin").hidden()).isTrue();
+    }
+
+    @Test
+    void endeLeertDenKampfAberZaehltWeiter() {
+        Combat combat = combatOf(hero("Mira", 10, 0)).start().apply(new CombatCommand.End());
+
+        assertThat(combat.combatants()).isEmpty();
+        assertThat(combat.version()).isEqualTo(1);
+    }
+
+    @Test
+    void befehlWirdAusJsonGelesen() {
+        UUID id = UUID.randomUUID();
+        String json = "{\"type\":\"damage\",\"id\":\"" + id + "\",\"amount\":5}";
+
+        CombatCommand command = JsonMapper.builder().build().readValue(json, CombatCommand.class);
+
+        assertThat(command).isEqualTo(new CombatCommand.Damage(id, 5));
     }
 
     // Hilfsmethoden

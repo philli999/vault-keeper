@@ -1,5 +1,7 @@
 package de.schoenrock.vaultkeeper.combat;
 
+import de.schoenrock.vaultkeeper.combat.CombatCommand.*;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -58,6 +60,10 @@ public record Combat(List<Combatant> combatants, int round, UUID active, long ve
         return new Combat(list, round, active, version);
     }
 
+    Combat add(AddCombatant command) {
+        return add(new Combatant(UUID.randomUUID(), command.name(), command.side(), command.initiative(), command.initiativeBonus(), command.maxHp(), command.maxHp(), command.ac(), List.of(), command.hidden(), command.notePath()));
+    }
+
     Combat remove(UUID id) {
         find(id);   // wirft bei unbekannter ID
         Combat base = id.equals(active) ? nextTurn() : this;
@@ -76,7 +82,7 @@ public record Combat(List<Combatant> combatants, int round, UUID active, long ve
             throw new IllegalArgumentException("Ein Kampf ohne Teilnehmer kann nicht starten");
         }
         UUID active = combatants.getFirst().id();
-        return new Combat(combatants,1, active, version);
+        return new Combat(combatants, 1, active, version);
     }
 
     Combat nextTurn() {
@@ -131,5 +137,25 @@ public record Combat(List<Combatant> combatants, int round, UUID active, long ve
 
         Combatant target = find(id);
         return replace(target.withHp(Math.min(target.maxHp(), target.hp() + amount)));
+    }
+
+    public Combat apply(CombatCommand command) {
+        Combat next = switch (command) {
+            case Start() -> start();
+            case NextTurn() -> nextTurn();
+            case AddCombatant add -> add(add);
+            case RemoveCombatant(UUID id) -> remove(id);
+            case Damage(UUID id, int amount) -> damage(id, amount);
+            case Heal(UUID id, int amount) -> heal(id, amount);
+            case AddCondition(UUID id, String name, Integer rounds) -> addCondition(id, name, rounds);
+            case RemoveCondition(UUID id, String name) -> removeCondition(id, name);
+            case SetHidden(UUID id, boolean hidden) -> setHidden(id, hidden);
+            case End() -> empty();
+        };
+        return new Combat(next.combatants(), next.round(), next.active(), version + 1);
+    }
+
+    Combat setHidden(UUID id, boolean hidden) {
+        return replace(find(id).withHidden(hidden));
     }
 }

@@ -42,5 +42,10 @@ public record Combatant(
         return new Combatant(id, name, side, initiative, initiativeBonus, hp, maxHp, ac, conditions, hidden, notePath);
     }
 
+    public Combatant withHidden(boolean hidden) {
+        return new Combatant(id, name, side, initiative, initiativeBonus, hp, maxHp, ac,
+                conditions, hidden, notePath);
+    }
+
 
 }
