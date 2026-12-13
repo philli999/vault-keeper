@@ -1,6 +1,9 @@
 vaultkeeper:
   vault:
     path: ../../demo-vault
+  security:
+    dm-username: dm
+    dm-password: "{noop}dm"
 management:
   endpoint:
     health:
@@ -13,3 +16,4 @@ spring:
 logging:
   level:
     org.hibernate.SQL: debug
+
