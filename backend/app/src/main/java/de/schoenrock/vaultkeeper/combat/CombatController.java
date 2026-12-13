@@ -22,4 +22,8 @@ class CombatController {
         return combatService.current();
     }
 
+    @GetMapping("/players")
+    public PlayerView getPlayerView() {
+        return PlayerView.of(combatService.current());
+    }
 }
