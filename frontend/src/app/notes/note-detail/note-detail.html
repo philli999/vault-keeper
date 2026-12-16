@@ -25,7 +25,7 @@
       <h2>Verweise auf diese Notiz</h2>
       <mat-nav-list>
         @for (b of n.backlinks; track b.path) {
-        <a mat-list-item [routerLink]="'/notes/' + b.path">{{ b.title }}</a>
+        <a mat-list-item [routerLink]="noteUrl(b.path)">{{ b.title }}</a>
         }
       </mat-nav-list>
     </section>
@@ -46,7 +46,7 @@
           <dt>{{ f.label }}</dt>
           <dd>
             @for (p of f.parts; track $index) {
-            @if (p.path) { <a [routerLink]="'/notes/' + p.path">{{ p.text }}</a> } @else { {{ p.text }} }
+            @if (p.path) { <a [routerLink]="noteUrl(p.path)">{{ p.text }}</a> } @else { {{ p.text }} }
             @if (!$last) { , }
             }
           </dd>

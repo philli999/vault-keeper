@@ -21,7 +21,7 @@ class MarkdownRendererTest {
     @Test
     void rendersResolvedWikilinkAsLink() {
         assertThat(renderer.render("Hier wohnt [[Greta|die Müllerin]].", targets))
-                .contains("href=\"/notes/NPCs/Greta.md\"")
+                .contains("href=\"/notes/NPCs/Greta\"")
                 .contains(">die Müllerin</a>");
     }
 
@@ -42,7 +42,7 @@ class MarkdownRendererTest {
         Map<String, String> withSpace = Map.of("elsa brandt", "NPCs/Elsa Brandt.md");
 
         assertThat(renderer.render("Frag [[Elsa Brandt]].", withSpace))
-                .contains("href=\"/notes/NPCs/Elsa%20Brandt.md\"");
+                .contains("href=\"/notes/NPCs/Elsa%20Brandt\"");
     }
 
     @Test
