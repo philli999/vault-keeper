@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Route, Router, UrlTree } from '@angular/router';
+import { CanMatchFn, provideRouter, Route, Router, UrlTree } from '@angular/router';
 import { Auth, dmGuard } from './auth';
 
 describe('dmGuard', () => {
@@ -12,7 +12,7 @@ describe('dmGuard', () => {
     });
   });
 
-  const runGuard = () => TestBed.runInInjectionContext(() => dmGuard({} as Route, []));
+  const runGuard = () => TestBed.runInInjectionContext(() => dmGuard({} as Route, [], {} as Parameters<CanMatchFn>[2]));
 
   it('lässt den Spielleiter durch', () => {
     isDm.set(true);
