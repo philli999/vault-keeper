@@ -2,6 +2,7 @@ import { Component, input, output, viewChild, ElementRef, signal, afterNextRende
 import cytoscape, { Core } from "cytoscape";
 import { toElements } from "../graph-elements";
 import { Graph } from "../graph.model";
+import { graphStyle } from '../graph-style';
 
 @Component({
   selector: 'app-graph-canvas',
@@ -17,7 +18,11 @@ export class GraphCanvas {
 
   constructor() {
     afterNextRender(() => {
-      const cy = cytoscape({ container: this.container().nativeElement, wheelSensitivity: 0.2 });
+      const cy = cytoscape({
+        container: this.container().nativeElement,
+        wheelSensitivity: 0.2,
+        style: graphStyle(),
+      });
       cy.on('tap', 'node', event => this.nodeSelected.emit(event.target.id()));
       this.cy.set(cy);
     });
@@ -29,6 +34,13 @@ export class GraphCanvas {
       cy.layout({ name: 'cose', animate: false }).run();
     });
 
-    inject(DestroyRef).onDestroy(() => this.cy()?.destroy());
+    const darkMode = matchMedia('(prefers-color-scheme: dark)');
+    const restyle = () => this.cy()?.style(graphStyle());
+    darkMode.addEventListener('change', restyle);
+
+    inject(DestroyRef).onDestroy(() => {
+      darkMode.removeEventListener('change', restyle);
+      this.cy()?.destroy();
+    });
   }
 }
