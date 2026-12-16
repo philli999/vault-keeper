@@ -46,7 +46,7 @@ describe('CombatPage', () => {
   httpMock.match(r => r.url === '/api/notes').forEach(r => r.flush([]));
   await fixture.whenStable();
 
-  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true }));
+  document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }));
 
   expect(publish).toHaveBeenCalledWith('/app/combat/undo', {});
 });

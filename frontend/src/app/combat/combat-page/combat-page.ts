@@ -137,8 +137,8 @@ export class CombatPage {
   undo() { this.store.undo(); }
 
   onUndoKey(event: Event) {
-  const target = event.target as HTMLElement;
-  if (target.closest('input, textarea, [contenteditable]')) {
+  const target = event.target;
+  if (target instanceof Element && target.closest('input, textarea, [contenteditable]')) {
     return;   // in Eingabefeldern gehört Strg+Z dem Feld
   }
   event.preventDefault();
