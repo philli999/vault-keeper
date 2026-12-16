@@ -7,8 +7,10 @@ export const routes: Routes = [
     path: 'login', title: 'Anmelden',
     loadComponent: () => import('./auth/login-page/login-page').then(m => m.LoginPage)
   },
-  { path: 'play', title: 'Kampf',
-  loadComponent: () => import('./combat/play-page/play-page').then(m => m.PlayPage) },
+  {
+    path: 'play', title: 'Kampf',
+    loadComponent: () => import('./combat/play-page/play-page').then(m => m.PlayPage)
+  },
   {
     path: '',
     canMatch: [dmGuard],
@@ -29,6 +31,10 @@ export const routes: Routes = [
       {
         path: 'combat', title: 'Kampf',
         loadComponent: () => import('./combat/combat-page/combat-page').then(m => m.CombatPage)
+      },
+      {
+        path: 'graph', title: 'Graph',
+        loadComponent: () => import('./graph/graph-page/graph-page').then(m => m.GraphPage)
       },
       {
         path: '**', title: 'Nicht gefunden',
