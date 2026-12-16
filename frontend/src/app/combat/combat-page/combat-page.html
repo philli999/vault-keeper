@@ -1,0 +1,97 @@
+@if (combat(); as combat) {
+<header class="bar">
+    <h1>{{ combat.round > 0 ? 'Runde ' + combat.round : 'Kampf vorbereiten' }}</h1>
+    <span class="spacer"></span>
+    @if (combat.round === 0) {
+    <button mat-flat-button (click)="start()" [disabled]="!combat.combatants.length">Start</button>
+    } @else {
+    <button mat-flat-button (click)="nextTurn()">Nächster Zug</button>
+    }
+    <button mat-button (click)="end()" [disabled]="!combat.combatants.length">Beenden</button>
+</header>
+
+<div class="list">
+    @for (c of combat.combatants; track c.id) {
+    <mat-card appearance="outlined" class="row" [class.active]="c.id === combat.active" [class.defeated]="c.defeated">
+        <div class="init" matTooltip="Initiative">{{ c.initiative }}</div>
+
+        <div class="main">
+            <div class="name">
+                @if (c.notePath) {
+                <a [routerLink]="noteUrl(c.notePath)">{{ c.name }}</a>
+                } @else {
+                {{ c.name }}
+                }
+                @if (c.ac !== null) { <span class="ac">RK {{ c.ac }}</span> }
+            </div>
+            <mat-progress-bar mode="determinate" [value]="hpPercent(c)" />
+            <div class="hp">{{ c.hp }} / {{ c.maxHp }} TP</div>
+            <mat-chip-set>
+                @for (cond of c.conditions; track cond.name) {
+                <mat-chip (removed)="removeCondition(c, cond.name)">
+                    {{ cond.name }}@if (cond.remainingRounds !== null) { ({{ cond.remainingRounds }}) }
+                    <button matChipRemove
+                        [attr.aria-label]="cond.name + ' entfernen'"><mat-icon>cancel</mat-icon></button>
+                </mat-chip>
+                }
+            </mat-chip-set>
+        </div>
+
+        <div class="actions">
+            <input #amount class="amount" type="number" min="1" placeholder="0" aria-label="Betrag" />
+            <button mat-icon-button matTooltip="Schaden" (click)="damage(c, amount.valueAsNumber); amount.value = ''">
+                <mat-icon>remove</mat-icon>
+            </button>
+            <button mat-icon-button matTooltip="Heilen" (click)="heal(c, amount.valueAsNumber); amount.value = ''">
+                <mat-icon>add</mat-icon>
+            </button>
+            <input #cond class="condition" placeholder="Zustand (z. B. Vergiftet 2)"
+                (keydown.enter)="addCondition(c, cond.value); cond.value = ''" />
+            <button mat-icon-button [matTooltip]="c.hidden ? 'Zeigen' : 'Verstecken'" (click)="toggleHidden(c)">
+                <mat-icon>{{ c.hidden ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <button mat-icon-button matTooltip="Entfernen" (click)="remove(c)">
+                <mat-icon>delete</mat-icon>
+            </button>
+        </div>
+    </mat-card>
+    } @empty {
+    <p>Noch niemand im Kampf. Füge unten Teilnehmer hinzu.</p>
+    }
+</div>
+
+<mat-card appearance="outlined">
+    <mat-card-header><mat-card-title>Teilnehmer hinzufügen</mat-card-title></mat-card-header>
+    <mat-card-content>
+        <form class="add" [formGroup]="form" (ngSubmit)="add()">
+            <mat-form-field>
+                <mat-label>Name</mat-label>
+                <input matInput formControlName="name" [matAutocomplete]="monsterList" />
+                <mat-autocomplete #monsterList (optionSelected)="pickMonster($event.option.value)">
+                    @for (m of suggestions(); track m.path) {
+                    <mat-option [value]="m.title">{{ m.title }}</mat-option>
+                    }
+                </mat-autocomplete>
+            </mat-form-field>
+            <mat-form-field>
+                <mat-label>Seite</mat-label>
+                <mat-select formControlName="side">
+                    @for (s of sides; track s.value) { <mat-option [value]="s.value">{{ s.label }}</mat-option> }
+                </mat-select>
+            </mat-form-field>
+            <mat-form-field><mat-label>Initiative</mat-label><input matInput type="number"
+                    formControlName="initiative" /></mat-form-field>
+            <mat-form-field><mat-label>Bonus</mat-label><input matInput type="number"
+                    formControlName="initiativeBonus" /></mat-form-field>
+            <mat-form-field><mat-label>Max. TP</mat-label><input matInput type="number"
+                    formControlName="maxHp" /></mat-form-field>
+            <mat-form-field><mat-label>RK</mat-label><input matInput type="number"
+                    formControlName="ac" /></mat-form-field>
+            <mat-checkbox formControlName="hidden">versteckt</mat-checkbox>
+            <button mat-flat-button type="submit" [disabled]="form.invalid">Hinzufügen</button>
+        </form>
+    </mat-card-content>
+</mat-card>
+} @else {
+<mat-progress-bar mode="indeterminate" />
+}

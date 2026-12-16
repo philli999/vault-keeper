@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  h1 { margin: 0; font: var(--mat-sys-headline-medium); }
+  .offline { color: var(--mat-sys-error); }
+}
+
+.order {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container);
+
+  &.active {
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+    outline: 2px solid var(--mat-sys-primary);
+  }
+}
+
+.name { font: var(--mat-sys-title-large); }
+.hp { font: var(--mat-sys-body-large); }
+
+.status {
+  font: var(--mat-sys-label-large);
+  &.UNVERLETZT { color: var(--mat-sys-primary); }
+  &.ANGESCHLAGEN { color: var(--mat-sys-tertiary); }
+  &.SCHWER_VERLETZT { color: var(--mat-sys-error); }
+  &.KAMPFUNFAEHIG { color: var(--mat-sys-outline); text-decoration: line-through; }
+}
+
+.empty {
+  font: var(--mat-sys-title-medium);
+  text-align: center;
+  margin-top: 30vh;
+  color: var(--mat-sys-on-surface-variant);
+}

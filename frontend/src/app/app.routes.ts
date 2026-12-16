@@ -3,8 +3,12 @@ import { notePathMatcher } from './notes/note-path-matcher';
 import { dmGuard } from './shared/auth';
 
 export const routes: Routes = [
-  { path: 'login', title: 'Anmelden',
-  loadComponent: () => import('./auth/login-page/login-page').then(m => m.LoginPage) },
+  {
+    path: 'login', title: 'Anmelden',
+    loadComponent: () => import('./auth/login-page/login-page').then(m => m.LoginPage)
+  },
+  { path: 'play', title: 'Kampf',
+  loadComponent: () => import('./combat/play-page/play-page').then(m => m.PlayPage) },
   {
     path: '',
     canMatch: [dmGuard],
@@ -21,6 +25,10 @@ export const routes: Routes = [
       {
         path: 'search', title: 'Suche',
         loadComponent: () => import('./search/search-page/search-page').then(m => m.SearchPage)
+      },
+      {
+        path: 'combat', title: 'Kampf',
+        loadComponent: () => import('./combat/combat-page/combat-page').then(m => m.CombatPage)
       },
       {
         path: '**', title: 'Nicht gefunden',

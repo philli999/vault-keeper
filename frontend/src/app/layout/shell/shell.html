@@ -8,33 +8,38 @@
   <span class="spacer"></span>
   <app-search-field />
 
-  <mat-icon
-  class="live-status"
-  [class.offline]="!connected()"
-  [matTooltip]="connected() ? 'Live-Updates aktiv' : 'Keine Verbindung zum Server'"
-  [attr.aria-label]="connected() ? 'Live-Updates aktiv' : 'Keine Verbindung zum Server'">
-  {{ connected() ? 'sync' : 'sync_problem' }}
-</mat-icon>
+  <mat-icon class="live-status" [class.offline]="!connected()"
+    [matTooltip]="connected() ? 'Live-Updates aktiv' : 'Keine Verbindung zum Server'"
+    [attr.aria-label]="connected() ? 'Live-Updates aktiv' : 'Keine Verbindung zum Server'">
+    {{ connected() ? 'sync' : 'sync_problem' }}
+  </mat-icon>
 
-<button mat-icon-button (click)="logout()" matTooltip="Abmelden" aria-label="Abmelden">
-  <mat-icon>logout</mat-icon>
-</button>
+  <button mat-icon-button (click)="logout()" matTooltip="Abmelden" aria-label="Abmelden">
+    <mat-icon>logout</mat-icon>
+  </button>
 
 </mat-toolbar>
 
 <mat-sidenav-container class="shell">
   <mat-sidenav #sidenav [mode]="isHandset() ? 'over' : 'side'" [opened]="!isHandset()">
-    <mat-nav-list>
+        <mat-nav-list>
+      <a mat-list-item routerLink="/combat" routerLinkActive="active-link"
+         (click)="isHandset() && sidenav.close()">
+        <mat-icon matListItemIcon>swords</mat-icon>
+        <span matListItemTitle>Kampf</span>
+      </a>
+      <mat-divider />
+
       <a mat-list-item routerLink="/" (click)="isHandset() && sidenav.close()">
         <mat-icon matListItemIcon>apps</mat-icon>
         <span matListItemTitle>Alle</span>
       </a>
       @for (category of categories; track category.key) {
-      <a mat-list-item routerLink="/" [queryParams]="{ category: category.key }"
-        (click)="isHandset() && sidenav.close()">
-        <mat-icon matListItemIcon>{{ category.icon }}</mat-icon>
-        <span matListItemTitle>{{ category.label }}</span>
-      </a>
+        <a mat-list-item routerLink="/" [queryParams]="{ category: category.key }"
+           (click)="isHandset() && sidenav.close()">
+          <mat-icon matListItemIcon>{{ category.icon }}</mat-icon>
+          <span matListItemTitle>{{ category.label }}</span>
+        </a>
       }
     </mat-nav-list>
   </mat-sidenav>

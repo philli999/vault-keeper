@@ -1,0 +1,44 @@
+<header>
+  <h1>
+    @if (view(); as v) {
+      {{ v.round > 0 ? 'Runde ' + v.round : 'Kampf' }}
+    } @else {
+      Kampf
+    }
+  </h1>
+  <mat-icon [class.offline]="!connected()"
+            [attr.aria-label]="connected() ? 'Verbunden' : 'Keine Verbindung'">
+    {{ connected() ? 'sync' : 'sync_problem' }}
+  </mat-icon>
+</header>
+
+@if (view(); as v) {
+  @if (v.round > 0 && v.combatants.length) {
+    <ol class="order">
+      @for (c of v.combatants; track c.id) {
+        <li [class.active]="c.active" [class.enemy]="c.side !== 'PARTY'"
+            [attr.aria-current]="c.active ? 'step' : null">
+          <span class="name">{{ c.name }}</span>
+
+          @if (c.hp !== undefined) {
+            <span class="hp">{{ c.hp }} / {{ c.maxHp }} TP</span>
+          } @else if (c.status) {
+            <span class="status" [class]="'status ' + c.status">{{ labels[c.status] }}</span>
+          }
+
+          @if (c.conditions.length) {
+            <mat-chip-set>
+              @for (cond of c.conditions; track cond.name) {
+                <mat-chip>{{ cond.name }}</mat-chip>
+              }
+            </mat-chip-set>
+          }
+        </li>
+      }
+    </ol>
+  } @else {
+    <p class="empty">Gerade kein Kampf.</p>
+  }
+} @else {
+  <p class="empty">Verbinde …</p>
+}
