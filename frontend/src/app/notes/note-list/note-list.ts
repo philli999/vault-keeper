@@ -8,6 +8,7 @@ import { CATEGORIES, categoryLabel } from '../categories';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { categoryIcon } from '../categories';
+import { noteUrl } from '../note-path-matcher';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { VaultEvents } from '../../shared/vault-events';
 
@@ -23,6 +24,7 @@ export class NoteList {
   protected categories = CATEGORIES;
   protected categoryLabel = categoryLabel;
   protected categoryIcon = categoryIcon;
+  protected noteUrl = noteUrl;
 
 
   category = input<string>();

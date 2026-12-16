@@ -16,7 +16,7 @@ const elsa: NoteDetailDto = {
   category: 'npc',
   frontmatter: { category: 'npc', location: '[[Dornbach]]' },
   tags: [],
-  html: '<p>Lebt in <a href="/notes/Orte/Dornbach.md">Dornbach</a>.</p>',
+  html: '<p>Lebt in <a href="/notes/Orte/Dornbach">Dornbach</a>.</p>',
   links: [],
   backlinks: [{ path: 'NPCs/Harbin Oster.md', title: 'Harbin Oster' }],
 };
@@ -74,7 +74,7 @@ describe('NoteDetail', () => {
 
     el.querySelector<HTMLAnchorElement>('.note-body a')!.click();
 
-    expect(navigate).toHaveBeenCalledWith('/notes/Orte/Dornbach.md');
+    expect(navigate).toHaveBeenCalledWith('/notes/Orte/Dornbach');
   });
 
   it('lässt den Abschnitt ohne Backlinks weg', async () => {

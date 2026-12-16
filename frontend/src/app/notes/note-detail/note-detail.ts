@@ -11,6 +11,7 @@ import { MatCardModule } from '@angular/material/card';
 import { categoryLabel } from '../categories';
 import { STAT_KEYS, StatBlock } from '../stat-block/stat-block';
 import { LinkView } from '../note.model';
+import { noteUrl } from '../note-path-matcher';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { VaultEvents } from '../../shared/vault-events';
@@ -30,6 +31,7 @@ export class NoteDetail {
 private reloadPending = false;
 
   protected categoryLabel = categoryLabel;
+  protected noteUrl = noteUrl;
 
   path = input.required<string>();
   note = this.api.detail(this.path);

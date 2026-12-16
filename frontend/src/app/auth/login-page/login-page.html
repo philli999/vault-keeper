@@ -1,0 +1,28 @@
+<mat-card appearance="outlined" class="login">
+  <mat-card-header>
+    <mat-card-title>Vault Keeper</mat-card-title>
+    <mat-card-subtitle>Anmelden als Spielleiter</mat-card-subtitle>
+  </mat-card-header>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <mat-card-content>
+      <mat-form-field appearance="outline">
+        <mat-label>Benutzername</mat-label>
+        <input matInput formControlName="username" autocomplete="username" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Passwort</mat-label>
+        <input matInput type="password" formControlName="password" autocomplete="current-password" />
+      </mat-form-field>
+
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+    </mat-card-content>
+
+    <mat-card-actions align="end">
+      <button mat-flat-button type="submit" [disabled]="form.invalid || busy()">Anmelden</button>
+    </mat-card-actions>
+  </form>
+</mat-card>

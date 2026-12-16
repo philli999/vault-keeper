@@ -1,13 +1,40 @@
 import { Routes } from '@angular/router';
 import { notePathMatcher } from './notes/note-path-matcher';
+import { dmGuard } from './shared/auth';
 
 export const routes: Routes = [
-  { path: '', title: 'Notizen',
-    loadComponent: () => import('./notes/note-list/note-list').then(m => m.NoteList) },
-  { matcher: notePathMatcher,
-    loadComponent: () => import('./notes/note-detail/note-detail').then(m => m.NoteDetail) },
-  { path: 'search', title: 'Suche',
-    loadComponent: () => import('./search/search-page/search-page').then(m => m.SearchPage) },
-  { path: '**', title: 'Nicht gefunden',
-    loadComponent: () => import('./shared/not-found/not-found').then(m => m.NotFound) },
+  {
+    path: 'login', title: 'Anmelden',
+    loadComponent: () => import('./auth/login-page/login-page').then(m => m.LoginPage)
+  },
+  { path: 'play', title: 'Kampf',
+  loadComponent: () => import('./combat/play-page/play-page').then(m => m.PlayPage) },
+  {
+    path: '',
+    canMatch: [dmGuard],
+    loadComponent: () => import('./layout/shell/shell').then(m => m.Shell),
+    children: [
+      {
+        path: '', title: 'Notizen',
+        loadComponent: () => import('./notes/note-list/note-list').then(m => m.NoteList)
+      },
+      {
+        matcher: notePathMatcher,
+        loadComponent: () => import('./notes/note-detail/note-detail').then(m => m.NoteDetail)
+      },
+      {
+        path: 'search', title: 'Suche',
+        loadComponent: () => import('./search/search-page/search-page').then(m => m.SearchPage)
+      },
+      {
+        path: 'combat', title: 'Kampf',
+        loadComponent: () => import('./combat/combat-page/combat-page').then(m => m.CombatPage)
+      },
+      {
+        path: '**', title: 'Nicht gefunden',
+        loadComponent: () => import('./shared/not-found/not-found').then(m => m.NotFound)
+      },
+      { path: '**', redirectTo: 'login' },
+    ],
+  },
 ];

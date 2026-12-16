@@ -89,7 +89,7 @@ class NoteQueryServiceTest {
         String html = service.find("NPCs/Elsa Brandt.md").orElseThrow().html();
 
         assertThat(html)
-                .contains("href=\"/notes/NPCs/Harbin%20Oster.md\"")
+                .contains("href=\"/notes/NPCs/Harbin%20Oster\"")
                 .contains(">Harbin Oster</a>")
                 .doesNotContain("[[");
     }

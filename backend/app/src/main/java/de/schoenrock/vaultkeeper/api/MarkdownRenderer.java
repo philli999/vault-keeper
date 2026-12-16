@@ -55,7 +55,8 @@ public class MarkdownRenderer {
                 String path = targets.get(target.toLowerCase(Locale.ROOT));
 
                 if (path != null) {
-                    Link link = new Link("/notes/" + path, null);
+                    // Ohne .md: Mit Dateiendung liefert der Webserver beim Neuladen nicht die Anwendung aus
+                    Link link = new Link("/notes/" + path.replaceFirst("\\.md$", ""), null);
                     link.appendChild(new Text(display));
                     text.insertBefore(link);
                 } else {

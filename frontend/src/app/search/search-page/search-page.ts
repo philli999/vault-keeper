@@ -1,5 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { NoteApi } from '../../notes/note-api';
+import { noteUrl } from '../../notes/note-path-matcher';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatListModule } from '@angular/material/list';
 import { splitSnippet } from '../snippet/snippet';
@@ -17,6 +18,7 @@ export class SearchPage {
   private api = inject(NoteApi);
 
   protected splitSnippet = splitSnippet;
+  protected noteUrl = noteUrl;
 
   q = input<string>();
   tooShort = computed(() => (this.q() ?? '').trim().length < 2);

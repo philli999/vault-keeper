@@ -17,7 +17,7 @@
         <mat-card-header>
           <mat-icon mat-card-avatar>{{ categoryIcon(note.category) }}</mat-icon>
           <mat-card-title>
-            <a class="title" [routerLink]="'/notes/' + note.path">{{ note.title }}</a>
+            <a class="title" [routerLink]="noteUrl(note.path)">{{ note.title }}</a>
           </mat-card-title>
           <mat-card-subtitle>{{ categoryLabel(note.category) }}</mat-card-subtitle>
         </mat-card-header>

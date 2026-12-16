@@ -1,71 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { App } from './app';
 import { provideRouter } from '@angular/router';
-import { signal } from '@angular/core';
-import { Subject } from 'rxjs';
-import { VaultEvents, VaultChange } from './shared/vault-events';
+import { App } from './app';
 
 describe('App', () => {
-  let httpMock: HttpTestingController;
-  const connected = signal(true);
-
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: VaultEvents, useValue: { changes$: new Subject<VaultChange>(), connected } },],
-    }).compileComponents();
-    httpMock = TestBed.inject(HttpTestingController);
-    connected.set(true);
+  it('lässt sich erzeugen', () => {
+    TestBed.configureTestingModule({ imports: [App], providers: [provideRouter([])] });
+    expect(TestBed.createComponent(App).componentInstance).toBeTruthy();
   });
-
-  afterEach(() => httpMock.verify());
-
-  it('zeigt den Status, wenn das Backend antwortet', async () => {
-    const fixture = TestBed.createComponent(App);
-    httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
-    httpMock.expectOne('/api/info').flush({ name: 'Test', version: '1' });
-    await fixture.whenStable();
-    expect(fixture.nativeElement.textContent).toContain('Backend: UP');
-  });
-
-  it('zeigt einen Hinweis, wenn das Backend nicht erreichbar ist', async () => {
-    const fixture = TestBed.createComponent(App);
-    httpMock.expectOne('/actuator/health')
-      .flush('Fehler', { status: 500, statusText: 'Server Error' });
-    httpMock.expectOne('/api/info').flush({ name: 'Test', version: '1' });
-    await fixture.whenStable();
-    expect(fixture.nativeElement.textContent).toContain('Backend: nicht erreichbar');
-  });
-
-  it('zeigt den Projektname und die Version korrekt an', async () => {
-    const fixture = TestBed.createComponent(App);
-    httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
-    httpMock.expectOne('/api/info').flush({ name: 'Test', version: '1' });
-    await fixture.whenStable();
-    expect(fixture.nativeElement.textContent).toContain('Projekt Name: Test, Version: 1');
-  });
-
-  it('zeigt einen Fehler an, wenn die Info nicht abrufbar ist', async () => {
-    const fixture = TestBed.createComponent(App);
-    httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
-    httpMock.expectOne('/api/info').flush('Fehler', { status: 500, statusText: 'Server Error' });
-    await fixture.whenStable();
-    expect(fixture.nativeElement.textContent).toContain('Projektinfo konnte nicht geladen werden');
-  });
-
-  it('zeigt an, wenn die Live-Verbindung fehlt', async () => {
-  const fixture = TestBed.createComponent(App);
-  httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
-  httpMock.expectOne('/api/info').flush({ name: 'Test', version: '1' });
-
-  connected.set(false);
-  await fixture.whenStable();
-
-  const icon = fixture.nativeElement.querySelector('.live-status');
-  expect(icon.textContent).toContain('sync_problem');
-  expect(icon.classList).toContain('offline');
-});
 });
