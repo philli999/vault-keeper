@@ -155,6 +155,11 @@ public record Combat(List<Combatant> combatants, int round, UUID active, long ve
         return new Combat(next.combatants(), next.round(), next.active(), version + 1);
     }
 
+    Combat withVersion(long version) {
+        return new Combat(combatants, round, active, version);
+    }
+
+
     Combat setHidden(UUID id, boolean hidden) {
         return replace(find(id).withHidden(hidden));
     }

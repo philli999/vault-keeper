@@ -7,6 +7,9 @@
     } @else {
     <button mat-flat-button (click)="nextTurn()">Nächster Zug</button>
     }
+    <button mat-icon-button (click)="undo()" matTooltip="Rückgängig (Strg+Z)" aria-label="Rückgängig">
+        <mat-icon>undo</mat-icon>
+    </button>
     <button mat-button (click)="end()" [disabled]="!combat.combatants.length">Beenden</button>
 </header>
 

@@ -30,6 +30,9 @@ import { noteUrl } from '../../notes/note-path-matcher';
   providers: [CombatStore],
   templateUrl: './combat-page.html',
   styleUrl: './combat-page.scss',
+  host: {
+  '(document:keydown.control.z)': 'onUndoKey($event)',
+},
 })
 export class CombatPage {
   private store = inject(CombatStore);
@@ -130,4 +133,15 @@ export class CombatPage {
   }
 
   hpPercent(c: Combatant) { return Math.round((c.hp / c.maxHp) * 100); }
+
+  undo() { this.store.undo(); }
+
+  onUndoKey(event: Event) {
+  const target = event.target as HTMLElement;
+  if (target.closest('input, textarea, [contenteditable]')) {
+    return;   // in Eingabefeldern gehört Strg+Z dem Feld
+  }
+  event.preventDefault();
+  this.undo();
+}
 }

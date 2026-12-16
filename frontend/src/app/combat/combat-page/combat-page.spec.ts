@@ -37,4 +37,17 @@ describe('CombatPage', () => {
     fixture.componentInstance.nextTurn();
     expect(publish).toHaveBeenCalledWith('/app/combat', { type: 'nextTurn' });
   });
+
+  it('schickt Rückgängig an den Server', async () => {
+  const fixture = TestBed.createComponent(CombatPage);
+  const httpMock = TestBed.inject(HttpTestingController);
+  TestBed.tick();
+  httpMock.expectOne('/api/combat').flush({ combatants: [], round: 0, active: null, version: 1 });
+  httpMock.match(r => r.url === '/api/notes').forEach(r => r.flush([]));
+  await fixture.whenStable();
+
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true }));
+
+  expect(publish).toHaveBeenCalledWith('/app/combat/undo', {});
+});
 });

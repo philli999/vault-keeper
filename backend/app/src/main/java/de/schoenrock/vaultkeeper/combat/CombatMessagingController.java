@@ -25,5 +25,9 @@ class CombatMessagingController {
         return e.getMessage();
     }
 
+    @MessageMapping("/combat/undo")
+    void undo() {
+        service.undo();
+    }
 }
 
