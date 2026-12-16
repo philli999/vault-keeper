@@ -1,7 +1,24 @@
+<div class="toolbar">
+  <mat-chip-listbox multiple aria-label="Kategorien ein- und ausblenden">
+    @for (c of categories; track c.key) {
+      <mat-chip-option [selected]="!hidden().has(c.key)"
+                       (selectionChange)="setVisible(c.key, $event.selected)">
+        <span class="dot" [class]="'dot ' + c.key"></span>{{ c.label }}
+      </mat-chip-option>
+    }
+  </mat-chip-listbox>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput #term placeholder="Notiz finden" (keydown.enter)="search(term.value)" />
+  </mat-form-field>
+</div>
+
 @if (graph.error()) {
   <p class="error">Der Graph konnte nicht geladen werden.</p>
 } @else if (graph.value(); as g) {
-  <app-graph-canvas class="canvas" [graph]="g" (nodeSelected)="open($event)" />
+  <app-graph-canvas class="canvas" [graph]="g" [hiddenCategories]="hidden()"
+                    [focus]="focus()" (nodeSelected)="open($event)" />
 } @else {
   <mat-progress-bar mode="indeterminate" />
 }

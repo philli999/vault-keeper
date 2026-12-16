@@ -1,9 +1,36 @@
 .canvas {
-  height: calc(100vh - 64px - 32px);
+  height: calc(100vh - 64px - 32px - 64px);
   border-radius: 12px;
   background: var(--mat-sys-surface-container-low);
 }
 
 .error {
   color: var(--mat-sys-error);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+
+.search { width: 240px; }
+
+.canvas {
+  height: calc(100vh - 64px - 32px - 64px);   // Toolbar, Innenabstand, Filterzeile
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  background: var(--mat-sys-outline);
+  &.npc { background: var(--mat-sys-primary); }
+  &.location { background: var(--mat-sys-tertiary); }
+  &.faction { background: var(--mat-sys-secondary); }
+  &.monster { background: var(--mat-sys-error); }
 }
