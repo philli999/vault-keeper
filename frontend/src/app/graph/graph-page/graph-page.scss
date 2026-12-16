@@ -1,0 +1,9 @@
+.canvas {
+  height: calc(100vh - 64px - 32px);
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-low);
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

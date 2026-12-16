@@ -1,0 +1,7 @@
+@if (graph.error()) {
+  <p class="error">Der Graph konnte nicht geladen werden.</p>
+} @else if (graph.value(); as g) {
+  <app-graph-canvas class="canvas" [graph]="g" (nodeSelected)="open($event)" />
+} @else {
+  <mat-progress-bar mode="indeterminate" />
+}
