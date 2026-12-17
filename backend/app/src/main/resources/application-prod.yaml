@@ -3,3 +3,12 @@ springdoc:
     enabled: false
   swagger-ui:
     enabled: false
+server:
+  request:
+    header:
+      forwarded:
+        strategy: web-server
+  servlet:
+    session:
+      cookie:
+        secure: true
