@@ -26,12 +26,12 @@ describe('Shell', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('zeigt den Status, wenn das Backend antwortet', async () => {
+  it('zeigt keinen Status, wenn das Backend antwortet', async () => {
     const fixture = TestBed.createComponent(Shell);
     httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
     httpMock.expectOne('/api/info').flush({ name: 'Test', version: '1' });
     await fixture.whenStable();
-    expect(fixture.nativeElement.textContent).toContain('Backend: UP');
+    expect(fixture.nativeElement.querySelector('footer').textContent).not.toContain('Backend');
   });
 
   it('zeigt einen Hinweis, wenn das Backend nicht erreichbar ist', async () => {
@@ -40,23 +40,23 @@ describe('Shell', () => {
       .flush('Fehler', { status: 500, statusText: 'Server Error' });
     httpMock.expectOne('/api/info').flush({ name: 'Test', version: '1' });
     await fixture.whenStable();
-    expect(fixture.nativeElement.textContent).toContain('Backend: nicht erreichbar');
+    expect(fixture.nativeElement.textContent).toContain('Backend nicht erreichbar');
   });
 
-  it('zeigt den Projektname und die Version korrekt an', async () => {
+  it('zeigt Name und Version', async () => {
     const fixture = TestBed.createComponent(Shell);
     httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
     httpMock.expectOne('/api/info').flush({ name: 'Test', version: '1' });
     await fixture.whenStable();
-    expect(fixture.nativeElement.textContent).toContain('Projekt Name: Test, Version: 1');
+    expect(fixture.nativeElement.textContent).toContain('Test 1');
   });
 
-  it('zeigt einen Fehler an, wenn die Info nicht abrufbar ist', async () => {
+  it('zeigt nur den Status, wenn die Info nicht abrufbar ist', async () => {
     const fixture = TestBed.createComponent(Shell);
     httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
     httpMock.expectOne('/api/info').flush('Fehler', { status: 500, statusText: 'Server Error' });
     await fixture.whenStable();
-    expect(fixture.nativeElement.textContent).toContain('Projektinfo konnte nicht geladen werden');
+    expect(fixture.nativeElement.querySelector('footer').textContent.trim()).toBe('');
   });
 
   it('zeigt an, wenn die Live-Verbindung fehlt', async () => {

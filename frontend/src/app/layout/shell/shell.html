@@ -50,17 +50,12 @@
   <mat-sidenav-content>
     <main><router-outlet /></main>
 
-
     <footer>
-      <p>Backend: {{ backendStatus() }}</p>
-      @if(backendInfo(); as info){
-      <p>Projekt Name: {{ info.name }}, Version: {{ info.version }}</p>
+      @if (backendInfo(); as info) {
+        <span>{{ info.name }} {{ info.version }}</span>
       }
-      @else if(backendInfo() === undefined){
-      <p>noch keine Antwort</p>
-      }
-      @else {
-      <p>Projektinfo konnte nicht geladen werden</p>
+      @if (backendDown()) {
+        <span class="warning">Backend {{ backendStatus() }}</span>
       }
     </footer>
   </mat-sidenav-content>
