@@ -1,6 +1,8 @@
 package de.schoenrock.vaultkeeper.api;
 
 import org.commonmark.node.AbstractVisitor;
+import org.commonmark.node.Code;
+import org.commonmark.node.Heading;
 import org.commonmark.node.Link;
 import org.commonmark.node.Node;
 import org.commonmark.node.Text;
@@ -75,10 +77,40 @@ public class MarkdownRenderer {
         }
     }
 
-    /** @param targets Ziel eines Wikilinks, kleingeschrieben, auf den Pfad der Notiz */
-    public String render(String markdown, Map<String, String> targets) {
+    /** @param title Titel der Notiz; eine gleichlautende Überschrift ganz am Anfang wird weggelassen */
+    public String render(String markdown, Map<String, String> targets, String title) {
         Node document = parser.parse(markdown);
+        removeTitleHeading(document, title);
         document.accept(new WikilinkVisitor(targets));
         return renderer.render(document);
+    }
+
+    public String render(String markdown, Map<String, String> targets) {
+        return render(markdown, targets, null);
+    }
+
+    private static void removeTitleHeading(Node document, String title) {
+        if (title != null
+                && document.getFirstChild() instanceof Heading heading
+                && heading.getLevel() == 1
+                && title.strip().equalsIgnoreCase(plainText(heading).strip())) {
+            heading.unlink();
+        }
+    }
+
+    private static String plainText(Node node) {
+        StringBuilder text = new StringBuilder();
+        node.accept(new AbstractVisitor() {
+            @Override
+            public void visit(Text t) {
+                text.append(t.getLiteral());
+            }
+
+            @Override
+            public void visit(Code c) {
+                text.append(c.getLiteral());
+            }
+        });
+        return text.toString();
     }
 }
