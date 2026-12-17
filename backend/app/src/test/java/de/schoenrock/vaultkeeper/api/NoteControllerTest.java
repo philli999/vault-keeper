@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
@@ -78,5 +79,18 @@ class NoteControllerTest {
                 .extractingPath("$.length()").isEqualTo(2);
 
         then(notes).should().list(null, null);
+    }
+
+    @Test
+    void listetAuchMehrAls50Notizen() {
+        List<NoteSummary> viele = IntStream.range(0, 60)
+                .mapToObj(i -> new NoteSummary("Notiz " + i + ".md", "Notiz " + i, null, Set.of()))
+                .toList();
+        given(notes.list(null, null)).willReturn(viele);
+
+        assertThat(mvc.get().uri("/api/notes"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.length()").isEqualTo(60);
     }
 }

@@ -24,7 +24,6 @@ public class NoteController {
     }
 
     @GetMapping
-    @Size(max = 50)
     public List<NoteSummary> list(@RequestParam(required = false) String category,
                                   @RequestParam(required = false) String tag) {
         return notes.list(category, tag);
