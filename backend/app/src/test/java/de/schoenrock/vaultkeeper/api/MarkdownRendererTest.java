@@ -50,4 +50,29 @@ class MarkdownRendererTest {
         assertThat(renderer.render("[Klick](javascript:alert(1))", targets))
                 .doesNotContain("javascript:");
     }
+
+    @Test
+    void dropsHeadingThatRepeatsTitle() {
+        assertThat(renderer.render("# Dornbach\n\nGrenzdorf.", targets, "Dornbach"))
+                .doesNotContain("<h1>")
+                .contains("<p>Grenzdorf.</p>");
+    }
+
+    @Test
+    void keepsHeadingWithOtherText() {
+        assertThat(renderer.render("# Geschichte\n\nText.", targets, "Dornbach"))
+                .contains("<h1>Geschichte</h1>");
+    }
+
+    @Test
+    void keepsTitleHeadingLaterInText() {
+        assertThat(renderer.render("Einleitung.\n\n# Dornbach", targets, "Dornbach"))
+                .contains("<h1>Dornbach</h1>");
+    }
+
+    @Test
+    void keepsSmallerHeadingWithTitle() {
+        assertThat(renderer.render("## Dornbach", targets, "Dornbach"))
+                .contains("<h2>Dornbach</h2>");
+    }
 }

@@ -63,7 +63,7 @@ public class NoteQueryService {
         return new NoteDetail(
                 note.getPath(), note.getTitle(), note.getCategory(),
                 note.getFrontmatter(), new LinkedHashSet<>(note.getTags()),
-                markdown.render(note.getBody(), targets),
+                markdown.render(note.getBody(), targets, note.getTitle()),
                 linkViews, backlinks);
     }
 

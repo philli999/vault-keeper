@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -42,6 +42,11 @@ export class Shell {
     ),
     { initialValue: 'lädt …' },
   );
+
+  protected backendDown = computed(() => {
+    const status = this.backendStatus();
+    return status !== 'UP' && status !== 'lädt …';
+  });
 
   backendInfo = toSignal(
     this.http.get<AppInfo>('/api/info').pipe(
