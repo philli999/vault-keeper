@@ -53,6 +53,26 @@ class VaultReaderTest {
     }
 
     @Test
+    void versteckteOrdnerWerdenUebersprungen() throws IOException {
+        write(".stversions/NPCs/Elsa Brandt~20261216-201500.md", "# Elsa");
+        write(".trash/Alt.md", "# Alt");
+        write(".stfolder/.keep.md", "");
+        write("NPCs/Elsa Brandt.md", "# Elsa");
+
+        var notes = reader.read(vault);
+
+        assertThat(notes).extracting(ParsedNote::path).containsExactly("NPCs/Elsa Brandt.md");
+    }
+
+    @Test
+    void versteckterOrdnerOberhalbDesVaultsZaehltNicht() throws IOException {
+        Path versteckterVault = vault.resolve(".local/vault");
+        Files.createDirectories(versteckterVault);
+
+        assertThat(reader.isNote(versteckterVault, versteckterVault.resolve("Notiz.md"))).isTrue();
+    }
+
+    @Test
     void dateiMitKaputterKodierungErgibtFehler() throws IOException {
         Files.write(vault.resolve("Kaputt.md"), new byte[] {(byte) 0xFF, (byte) 0xFE, 0x41});
         write("Gut.md", "# Gut");
@@ -72,6 +92,7 @@ class VaultReaderTest {
         assertThat(reader.isNote(vault, vault.resolve(".obsidian/workspace.json"))).isFalse();
         assertThat(reader.isNote(vault, vault.resolve(".obsidian/notiz.md"))).isFalse();
         assertThat(reader.isNote(vault, vault.resolve("z_compendium/Bestiarium/Wolf.md"))).isFalse();
+        assertThat(reader.isNote(vault, vault.resolve(".stversions/NPCs/Elsa Brandt~1.md"))).isFalse();
     }
 
     @Test

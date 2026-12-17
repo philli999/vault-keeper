@@ -35,7 +35,7 @@ public class VaultReader {
         Path relative = vaultRoot.relativize(path);
         for (Path part : relative) {
             String name = part.toString();
-            if (name.equals(".obsidian") || ignoredFolders.contains(name)) {
+            if (name.startsWith(".") || ignoredFolders.contains(name)) {
                 return true;
             }
         }
