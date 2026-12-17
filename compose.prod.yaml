@@ -1,0 +1,37 @@
+name: vault-keeper-prod
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vaultkeeper
+      POSTGRES_USER: vaultkeeper
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD fehlt}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vaultkeeper -d vaultkeeper"]
+      interval: 5s
+      retries: 12
+
+  app:
+    image: ${IMAGE:-ghcr.io/philli999/vault-keeper:latest}
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/vaultkeeper
+      SPRING_DATASOURCE_USERNAME: vaultkeeper
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      VAULTKEEPER_VAULT_PATH: /vault
+      VAULTKEEPER_SECURITY_DM_USERNAME: ${DM_USERNAME:-dm}
+      VAULTKEEPER_SECURITY_DM_PASSWORD: ${DM_PASSWORD:?DM_PASSWORD fehlt}
+    volumes:
+      - ${VAULT_DIR:?VAULT_DIR fehlt}:/vault:ro
+    ports:
+      - "${PORT:-8080}:8080"
+
+volumes:
+  db-data:
