@@ -3,3 +3,4 @@
 .DS_Store
 .env
 demo-vault/.obsidian/
+backend/app/src/main/resources/static/
