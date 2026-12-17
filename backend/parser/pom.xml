@@ -5,7 +5,7 @@
     <parent>
         <groupId>de.schoenrock</groupId>
         <artifactId>vault-keeper</artifactId>
-        <version>0.0.1-SNAPSHOT</version>
+        <version>1.0.0</version>
     </parent>
     <name>Vault Keeper Parser</name>
     <artifactId>parser</artifactId>
