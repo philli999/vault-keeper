@@ -12,3 +12,7 @@ server:
     session:
       cookie:
         secure: true
+management:
+  endpoint:
+    health:
+      show-details: never
