@@ -121,6 +121,9 @@ class MarkdownRendererTest {
             "b", new EmbeddedNote("B.md", "B", "![[A]]", Map.of()),
             "blöcke", new EmbeddedNote("Abenteuer/Bloecke.md", "Blöcke",
                     "Erster Absatz.\n\nZweiter Absatz. ^zwei\n\n- eins\n- mitte ^punkt\n- drei\n\n> Ein Zitat\n\n^zitat\n\nLetzter.",
+                    Map.of()),
+            "tabelle", new EmbeddedNote("Abenteuer/Tabelle.md", "Tabelle",
+                    "| A | B |\n| --- | --- |\n| 1 | 2 |\n\n^werte\n\nDanach.",
                     Map.of()));
 
     private final EmbedSource embeds = target -> Optional.ofNullable(notes.get(target.toLowerCase(Locale.ROOT)));
@@ -234,5 +237,21 @@ class MarkdownRendererTest {
         assertThat(renderer.render("```java\nint x = 1;\n```", targets))
                 .contains("<code class=\"language-java\">")
                 .doesNotContain("callout");
+    }
+
+    @Test
+    void rendersTable() {
+        assertThat(renderer.render("| Gegner | Anzahl |\n| --- | ---: |\n| [[Greta]] | 3 |", targets))
+                .contains("<table>")
+                .contains("<th>Gegner</th>")
+                .contains("href=\"/notes/NPCs/Greta\"")
+                .contains("align=\"right\"");
+    }
+
+    @Test
+    void embedsTableByBlockId() {
+        assertThat(renderer.render("![[Tabelle#^werte]]", Map.of(), null, embeds))
+                .contains("<table>")
+                .doesNotContain("Danach");
     }
 }

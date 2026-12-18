@@ -134,3 +134,25 @@ details[open] > summary.callout-title::after {
   --callout-color: var(--mat-sys-primary);
   .callout-title::before { content: 'group'; }
 }
+
+.note-body table {
+  border-collapse: collapse;
+  margin: 16px 0;
+  font: var(--mat-sys-body-medium);
+}
+
+.note-body th,
+.note-body td {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  text-align: left;
+}
+
+.note-body th {
+  font-weight: 600;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.note-body tbody tr:hover {
+  background: var(--mat-sys-surface-container);
+}
