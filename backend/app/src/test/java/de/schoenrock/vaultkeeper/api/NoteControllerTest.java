@@ -45,7 +45,7 @@ class NoteControllerTest {
         NoteDetail elsa = new NoteDetail(
                 "NPCs/Elsa Brandt.md", "Elsa Brandt", "npc",
                 Map.of("category", "npc"), Set.of(), "<p>Text</p>",
-                List.of(), List.of());
+                List.of(), List.of(), List.of());
         given(notes.find("NPCs/Elsa Brandt.md")).willReturn(Optional.of(elsa));
 
         assertThat(mvc.get().uri("/api/notes/NPCs/Elsa Brandt.md"))

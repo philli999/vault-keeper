@@ -19,6 +19,7 @@ const elsa: NoteDetailDto = {
   html: '<p>Lebt in <a href="/notes/Orte/Dornbach">Dornbach</a>.</p>',
   links: [],
   backlinks: [{ path: 'NPCs/Harbin Oster.md', title: 'Harbin Oster' }],
+  embeds: []
 };
 
 describe('NoteDetail', () => {

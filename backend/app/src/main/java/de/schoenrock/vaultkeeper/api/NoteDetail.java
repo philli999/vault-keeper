@@ -12,5 +12,6 @@ public record NoteDetail(
         Set<String> tags,
         String html,
         List<LinkView> links,
-        List<NoteRef> backlinks) {
+        List<NoteRef> backlinks,
+        List<String> embeds) {
 }
