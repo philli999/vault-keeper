@@ -22,6 +22,7 @@ public class MarkdownRenderer {
             .sanitizeUrls(true)
             .percentEncodeUrls(true)
             .nodeRendererFactory(NoteEmbedRenderer::new)
+            .nodeRendererFactory(CalloutRenderer::new)
             .build();
 
     /**
@@ -48,6 +49,7 @@ public class MarkdownRenderer {
                  EmbedSource embeds, Deque<String> chain) {
         Node document = parser.parse(markdown);
         MarkdownNodes.removeTitleHeading(document, title);
+        document.accept(new CalloutVisitor(parser));
         document.accept(new EmbedVisitor(this, embeds, chain));
         document.accept(new WikilinkVisitor(targets));
         return document;
