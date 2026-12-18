@@ -75,4 +75,38 @@ class MarkdownRendererTest {
         assertThat(renderer.render("## Dornbach", targets, "Dornbach"))
                 .contains("<h2>Dornbach</h2>");
     }
+
+    @Test
+    void rendersImageEmbedAsImage() {
+        assertThat(renderer.render("![[Karte von Dornbach.png]]", targets))
+                .contains("<img src=\"/api/attachments/Karte%20von%20Dornbach.png\"")
+                .contains("alt=\"Karte von Dornbach.png\"")
+                .doesNotContain("!");
+    }
+
+    @Test
+    void rendersNoteEmbedAsLink() {
+        assertThat(renderer.render("![[Greta]]", targets))
+                .contains("href=\"/notes/NPCs/Greta\"")
+                .doesNotContain("!");
+    }
+
+    @Test
+    void rendersUnresolvedEmbedWithoutExclamationMark() {
+        assertThat(renderer.render("![[Gibt es nicht]]", targets))
+                .contains("Gibt es nicht")
+                .doesNotContain("!");
+    }
+
+    @Test
+    void keepsExclamationMarkInNormalText() {
+        assertThat(renderer.render("Achtung! Hier wohnt [[Greta]].", targets))
+                .contains("Achtung!");
+    }
+
+    @Test
+    void rendersEachWikilinkOnce() {
+        assertThat(renderer.render("Hier wohnt [[Greta]].", targets))
+                .isEqualTo("<p>Hier wohnt <a rel=\"nofollow\" href=\"/notes/NPCs/Greta\">Greta</a>.</p>\n");
+    }
 }

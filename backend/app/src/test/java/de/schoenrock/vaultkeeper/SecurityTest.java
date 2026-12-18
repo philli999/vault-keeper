@@ -57,4 +57,9 @@ class SecurityTest {
         assertThat(mvc.post().uri("/api/login").param("username", "dm").param("password", "dm"))
                 .hasStatus(HttpStatus.FORBIDDEN);
     }
+
+    @Test
+    void unangemeldetSiehtKeineAnhaenge() {
+        assertThat(mvc.get().uri("/api/attachments/Karte.png")).hasStatus(HttpStatus.UNAUTHORIZED);
+    }
 }

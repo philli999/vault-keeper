@@ -43,3 +43,8 @@ a {
   color: var(--mat-sys-primary);
   text-underline-offset: 2px;
 }
+
+.note-body img {
+  max-width: 100%;
+  border-radius: 8px;
+}
