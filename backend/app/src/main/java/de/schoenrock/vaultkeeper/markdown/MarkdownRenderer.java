@@ -30,15 +30,17 @@ public class MarkdownRenderer {
      * @param embeds  liefert Notizen für Einbettungen wie {@code ![[Kapitel 2]]}
      */
     public String render(String markdown, Map<String, String> targets, String title, EmbedSource embeds) {
-        return renderer.render(prepare(markdown, targets, title, embeds, new ArrayDeque<>()));
+        Node document = prepare(markdown, targets, title, embeds, new ArrayDeque<>());
+        MarkdownNodes.removeBlockIds(document);
+        return renderer.render(document);
     }
 
     public String render(String markdown, Map<String, String> targets, String title) {
-        return render(markdown, targets, title, EmbedSource.NONE);
+        return render(markdown, targets, title, EmbedSource.NONE);       // unverändert
     }
 
     public String render(String markdown, Map<String, String> targets) {
-        return render(markdown, targets, null);
+        return render(markdown, targets, null);                          // unverändert
     }
 
     /** Baut den fertig bearbeiteten Baum; auch für eingebettete Notizen, deshalb paketweit sichtbar. */
