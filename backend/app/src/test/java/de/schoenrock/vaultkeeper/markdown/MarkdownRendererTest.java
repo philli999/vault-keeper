@@ -118,7 +118,10 @@ class MarkdownRendererTest {
             "kapitel", new EmbeddedNote("Abenteuer/Kapitel.md", "Kapitel",
                     "## Ankunft\n\nRegen.\n\n## Tor\n\nGeschlossen.\n\n## Mine\n\nDunkel.", Map.of()),
             "a", new EmbeddedNote("A.md", "A", "![[B]]", Map.of()),
-            "b", new EmbeddedNote("B.md", "B", "![[A]]", Map.of()));
+            "b", new EmbeddedNote("B.md", "B", "![[A]]", Map.of()),
+            "blöcke", new EmbeddedNote("Abenteuer/Bloecke.md", "Blöcke",
+                    "Erster Absatz.\n\nZweiter Absatz. ^zwei\n\n- eins\n- mitte ^punkt\n- drei\n\n> Ein Zitat\n\n^zitat\n\nLetzter.",
+                    Map.of()));
 
     private final EmbedSource embeds = target -> Optional.ofNullable(notes.get(target.toLowerCase(Locale.ROOT)));
 

@@ -18,7 +18,7 @@ class EmbedVisitor extends AbstractVisitor {
     static final int MAX_DEPTH = 3;
 
     private static final Pattern EMBED = Pattern.compile(
-            "^!\\[\\[(?<target>[^\\]|#^]+)(?:#(?<heading>[^\\]|^]+))?(?:\\|[^\\]]*)?]]$");
+            "^!\\[\\[(?<target>[^\\]|#^]+)(?:#\\^(?<block>[\\w-]+)|#(?<heading>[^\\]|^]+))?(?:\\|[^\\]]*)?]]$");
 
     private final MarkdownRenderer renderer;
     private final EmbedSource embeds;
@@ -54,6 +54,16 @@ class EmbedVisitor extends AbstractVisitor {
         Node content = renderer.prepare(note.body(), note.targets(), note.title(), embeds, deeper);
         if (heading != null) {
             content = MarkdownNodes.section(content, heading);
+        }
+
+        String block = m.group("block");
+        if (block != null) {
+            content = MarkdownNodes.block(content, block);
+        } else if (heading != null) {
+            content = MarkdownNodes.section(content, heading);
+        }
+        if (content.getFirstChild() == null) {
+            return;                                  // Block oder Überschrift nicht gefunden: bleibt ein Link
         }
 
         NoteEmbed box = new NoteEmbed(note.path(), note.title(), heading);
