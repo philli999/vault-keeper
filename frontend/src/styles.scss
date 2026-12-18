@@ -89,18 +89,34 @@ a {
 
 summary.callout-title {
   cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::after {
+    font-family: 'Material Symbols Outlined';
+    content: 'expand_more';
+    margin-left: auto;
+    transition: transform 0.2s;
+  }
+}
+
+details[open] > summary.callout-title::after {
+  transform: rotate(180deg);
 }
 
 .callout-content > :first-child { margin-top: 4px; }
 .callout-content > :last-child { margin-bottom: 0; }
 
 .callout-tip, .callout-hint, .callout-success, .callout-check, .callout-done {
-  --callout-color: var(--mat-sys-tertiary);
+  --callout-color: var(--mat-sys-secondary);
   .callout-title::before { content: 'lightbulb'; }
 }
 
 .callout-warning, .callout-caution, .callout-attention {
-  --callout-color: var(--mat-sys-secondary);
+  --callout-color: var(--mat-sys-tertiary);
   .callout-title::before { content: 'warning'; }
 }
 
@@ -115,6 +131,6 @@ summary.callout-title {
 }
 
 .callout-spieler {
-  --callout-color: var(--mat-sys-tertiary);
+  --callout-color: var(--mat-sys-primary);
   .callout-title::before { content: 'group'; }
 }
