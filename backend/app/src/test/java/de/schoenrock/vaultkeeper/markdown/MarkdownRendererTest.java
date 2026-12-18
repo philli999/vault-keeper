@@ -168,4 +168,71 @@ class MarkdownRendererTest {
                 .contains("Gibt es nicht")
                 .doesNotContain("note-embed");
     }
+
+    @Test
+    void rendersCallout() {
+        assertThat(renderer.render("> [!warning] Falle\n> Pfeile aus der Wand.", targets))
+                .contains("class=\"callout callout-warning\"")
+                .contains(">Falle<")
+                .contains("<p>Pfeile aus der Wand.</p>")
+                .doesNotContain("<blockquote>")
+                .doesNotContain("[!warning]");
+    }
+
+    @Test
+    void usesTypeAsTitleWhenMissing() {
+        assertThat(renderer.render("> [!tip]\n> Text", targets)).contains(">Tip<");
+    }
+
+    @Test
+    void rendersFoldableCallouts() {
+        assertThat(renderer.render("> [!note]- Zu\n> Text", targets))
+                .contains("<details class=\"callout callout-note\">");
+        assertThat(renderer.render("> [!note]+ Auf\n> Text", targets))
+                .contains("<details class=\"callout callout-note\" open=\"\">");
+    }
+
+    @Test
+    void rendersMarkdownAndLinksInsideCallout() {
+        assertThat(renderer.render("> [!info]\n> **Wichtig:** frag [[Greta]]", targets))
+                .contains("<strong>Wichtig:</strong>")
+                .contains("href=\"/notes/NPCs/Greta\"");
+    }
+
+    @Test
+    void keepsNormalQuote() {
+        assertThat(renderer.render("> Nur ein Zitat", targets))
+                .contains("<blockquote>")
+                .doesNotContain("callout");
+    }
+
+    @Test
+    void escapesCalloutTitle() {
+        assertThat(renderer.render("> [!note] <script>alert(1)</script>\n> Text", targets))
+                .doesNotContain("<script>")
+                .contains("&lt;script&gt;");
+    }
+
+    @Test
+    void rendersNestedCallouts() {
+        String html = renderer.render("> [!note] Außen\n> > [!tip] Innen\n> > Text", targets);
+
+        assertThat(html.split("class=\"callout ", -1)).hasSize(3);
+    }
+
+    @Test
+    void rendersAdmonition() {
+        assertThat(renderer.render("```ad-warning\ntitle: Falle\nPfeile aus **der Wand**.\n```", targets))
+                .contains("class=\"callout callout-warning\"")
+                .contains(">Falle<")
+                .contains("<strong>der Wand</strong>")
+                .doesNotContain("<code");
+    }
+
+    @Test
+    void keepsNormalCodeBlock() {
+        assertThat(renderer.render("```java\nint x = 1;\n```", targets))
+                .contains("<code class=\"language-java\">")
+                .doesNotContain("callout");
+    }
 }

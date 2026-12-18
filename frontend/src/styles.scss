@@ -64,3 +64,57 @@ a {
   color: var(--mat-sys-on-surface-variant);
   text-decoration: none;
 }
+
+.callout {
+  --callout-color: var(--mat-sys-primary);
+  margin: 16px 0;
+  padding: 8px 16px;
+  border-left: 4px solid var(--callout-color);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--callout-color) 10%, transparent);
+}
+
+.callout-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--callout-color);
+
+  &::before {
+    font-family: 'Material Symbols Outlined';
+    content: 'info';
+  }
+}
+
+summary.callout-title {
+  cursor: pointer;
+}
+
+.callout-content > :first-child { margin-top: 4px; }
+.callout-content > :last-child { margin-bottom: 0; }
+
+.callout-tip, .callout-hint, .callout-success, .callout-check, .callout-done {
+  --callout-color: var(--mat-sys-tertiary);
+  .callout-title::before { content: 'lightbulb'; }
+}
+
+.callout-warning, .callout-caution, .callout-attention {
+  --callout-color: var(--mat-sys-secondary);
+  .callout-title::before { content: 'warning'; }
+}
+
+.callout-danger, .callout-error, .callout-failure, .callout-bug {
+  --callout-color: var(--mat-sys-error);
+  .callout-title::before { content: 'error'; }
+}
+
+.callout-quote, .callout-cite, .callout-example {
+  --callout-color: var(--mat-sys-outline);
+  .callout-title::before { content: 'format_quote'; }
+}
+
+.callout-spieler {
+  --callout-color: var(--mat-sys-tertiary);
+  .callout-title::before { content: 'group'; }
+}
