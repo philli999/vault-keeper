@@ -5,6 +5,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { MatIconRegistry } from '@angular/material/icon';
 import { csrfInterceptor } from './shared/csrf';
 import { Auth } from './shared/auth';
+import { sessionExpiredInterceptor } from './shared/session-interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -15,6 +16,7 @@ export const appConfig: ApplicationConfig = {
       inject(MatIconRegistry).setDefaultFontSetClass('material-symbols-outlined');
     }),
     provideAppInitializer(() => inject(Auth).init()),
+    provideHttpClient(withInterceptors([csrfInterceptor, sessionExpiredInterceptor])),
   ]
 };
 

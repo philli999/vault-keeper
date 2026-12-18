@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -25,28 +25,36 @@ export class LoginPage {
   protected error = signal<string | null>(null);
   protected busy = signal(false);
 
+  readonly returnUrl = input<string>();
+  readonly expired = input<string>();
+
   async submit() {
-  if (this.form.invalid || this.busy()) {
-    return;
-  }
-  this.busy.set(true);
-  this.error.set(null);
-  const { username, password } = this.form.getRawValue();
-  try {
-    await this.auth.login(username, password);
-    await this.router.navigateByUrl('/');
-  } catch (e) {
-    const status = e instanceof HttpErrorResponse ? e.status : undefined;
-    if (status === 401) {
-      this.error.set('Benutzername oder Passwort falsch.');
-    } else if (status === 0) {
-      this.error.set('Server nicht erreichbar.');
-    } else {
-      this.error.set('Anmeldung fehlgeschlagen.');
-      console.error(e);
+    if (this.form.invalid || this.busy()) {
+      return;
     }
-  } finally {
-    this.busy.set(false);
+    this.busy.set(true);
+    this.error.set(null);
+    const { username, password } = this.form.getRawValue();
+    try {
+      await this.auth.login(username, password);
+      await this.router.navigateByUrl(this.safeReturnUrl());
+    } catch (e) {
+      const status = e instanceof HttpErrorResponse ? e.status : undefined;
+      if (status === 401) {
+        this.error.set('Benutzername oder Passwort falsch.');
+      } else if (status === 0) {
+        this.error.set('Server nicht erreichbar.');
+      } else {
+        this.error.set('Anmeldung fehlgeschlagen.');
+        console.error(e);
+      }
+    } finally {
+      this.busy.set(false);
+    }
   }
-}
+
+  private safeReturnUrl(): string {
+    const url = this.returnUrl();
+    return url && url.startsWith('/') && !url.startsWith('//') ? url : '/';
+  }
 }

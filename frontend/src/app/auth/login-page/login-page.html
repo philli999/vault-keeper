@@ -4,6 +4,10 @@
     <mat-card-subtitle>Anmelden als Spielleiter</mat-card-subtitle>
   </mat-card-header>
 
+  @if (expired()) {
+  <p class="info">Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.</p>
+  }
+  
   <form [formGroup]="form" (ngSubmit)="submit()">
     <mat-card-content>
       <mat-form-field appearance="outline">
@@ -17,7 +21,7 @@
       </mat-form-field>
 
       @if (error(); as message) {
-        <p class="error" role="alert">{{ message }}</p>
+      <p class="error" role="alert">{{ message }}</p>
       }
     </mat-card-content>
 
