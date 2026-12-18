@@ -15,7 +15,7 @@ import { noteUrl } from '../note-path-matcher';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { VaultEvents } from '../../shared/vault-events';
-import {MatSnackBar} from '@angular/material/snack-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   imports: [MatProgressBarModule, MatChipsModule, MatListModule, MatCardModule, RouterLink, StatBlock],
@@ -28,7 +28,7 @@ export class NoteDetail {
   private router = inject(Router);
   private title = inject(Title);
   private snackBar = inject(MatSnackBar);
-private reloadPending = false;
+  private reloadPending = false;
 
   protected categoryLabel = categoryLabel;
   protected noteUrl = noteUrl;
@@ -56,7 +56,10 @@ private reloadPending = false;
   constructor() {
 
     inject(VaultEvents).changes$.pipe(
-      filter(c => c.full || c.upserted.includes(this.path()) || c.removed.includes(this.path())),
+      filter(c => {
+        const watched = [this.path(), ...(this.note.hasValue() ? this.note.value().embeds : [])];
+        return c.full || watched.some(p => c.upserted.includes(p) || c.removed.includes(p));
+      }),
       takeUntilDestroyed(),
     ).subscribe(() => {
       this.reloadPending = true;

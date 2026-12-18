@@ -26,6 +26,7 @@ export interface NoteDetail {
   html: string;
   links: LinkView[];
   backlinks: NoteRef[];
+  embeds: string[];
 }
 
 export interface SearchHit {

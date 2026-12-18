@@ -1,8 +1,10 @@
-package de.schoenrock.vaultkeeper.api;
+package de.schoenrock.vaultkeeper.markdown;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -108,5 +110,59 @@ class MarkdownRendererTest {
     void rendersEachWikilinkOnce() {
         assertThat(renderer.render("Hier wohnt [[Greta]].", targets))
                 .isEqualTo("<p>Hier wohnt <a rel=\"nofollow\" href=\"/notes/NPCs/Greta\">Greta</a>.</p>\n");
+    }
+
+    private final Map<String, EmbeddedNote> notes = Map.of(
+            "wachen", new EmbeddedNote("Encounter/Wachen.md", "Wachen",
+                    "# Wachen\n\nZwei [[Greta|Wachen]] am Tor.", Map.of("greta", "NPCs/Greta.md")),
+            "kapitel", new EmbeddedNote("Abenteuer/Kapitel.md", "Kapitel",
+                    "## Ankunft\n\nRegen.\n\n## Tor\n\nGeschlossen.\n\n## Mine\n\nDunkel.", Map.of()),
+            "a", new EmbeddedNote("A.md", "A", "![[B]]", Map.of()),
+            "b", new EmbeddedNote("B.md", "B", "![[A]]", Map.of()));
+
+    private final EmbedSource embeds = target -> Optional.ofNullable(notes.get(target.toLowerCase(Locale.ROOT)));
+
+    @Test
+    void embedsWholeNote() {
+        assertThat(renderer.render("![[Wachen]]", Map.of(), null, embeds))
+                .contains("class=\"note-embed\"")
+                .contains("href=\"/notes/Encounter/Wachen\"")
+                .contains("Zwei")
+                .doesNotContain("<h1>Wachen</h1>");
+    }
+
+    @Test
+    void resolvesLinksInsideEmbedWithItsOwnTargets() {
+        assertThat(renderer.render("![[Wachen]]", Map.of(), null, embeds))
+                .contains("href=\"/notes/NPCs/Greta\"");
+    }
+
+    @Test
+    void embedsOnlyTheSection() {
+        assertThat(renderer.render("![[Kapitel#Tor]]", Map.of(), null, embeds))
+                .contains("Geschlossen")
+                .doesNotContain("Regen")
+                .doesNotContain("Dunkel");
+    }
+
+    @Test
+    void stopsAtCycles() {
+        String html = renderer.render("![[A]]", Map.of(), null, embeds);
+
+        assertThat(html.split("class=\"note-embed\"", -1)).hasSize(3);   // A und darin B, dann Schluss
+    }
+
+    @Test
+    void keepsEmbedInSentenceAsLink() {
+        assertThat(renderer.render("Siehe ![[Greta]] dort.", targets, null, embeds))
+                .contains("href=\"/notes/NPCs/Greta\"")
+                .doesNotContain("note-embed");
+    }
+
+    @Test
+    void showsUnknownEmbedAsText() {
+        assertThat(renderer.render("![[Gibt es nicht]]", targets, null, embeds))
+                .contains("Gibt es nicht")
+                .doesNotContain("note-embed");
     }
 }
