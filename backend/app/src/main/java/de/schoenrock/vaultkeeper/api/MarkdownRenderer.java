@@ -1,8 +1,11 @@
 package de.schoenrock.vaultkeeper.api;
 
+import de.schoenrock.vaultkeeper.vault.AttachmentStore;
 import org.commonmark.node.AbstractVisitor;
 import org.commonmark.node.Code;
+import org.commonmark.node.Emphasis;
 import org.commonmark.node.Heading;
+import org.commonmark.node.Image;
 import org.commonmark.node.Link;
 import org.commonmark.node.Node;
 import org.commonmark.node.Text;
@@ -12,6 +15,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -33,8 +37,8 @@ public class MarkdownRenderer {
             this.targets = targets;
         }
 
-        private static final Pattern WIKILINK =
-                Pattern.compile("\\[\\[([^\\]|#]+)(?:#[^\\]|]*)?(?:\\|([^\\]]+))?]]");
+        private static final Pattern WIKILINK = Pattern.compile(
+                "(?<embed>!)?\\[\\[(?<target>[^\\]|#]+)(?:#[^\\]|]*)?(?:\\|(?<display>[^\\]]+))?]]");
 
         @Override
         public void visit(Text text) {
@@ -52,12 +56,16 @@ public class MarkdownRenderer {
                 }
 
                 // 2. Der Wikilink selbst
-                String target = matcher.group(1).strip();
-                String display = matcher.group(2) != null ? matcher.group(2).strip() : target;
+                String target = matcher.group("target").strip();
+                String display = matcher.group("display") != null ? matcher.group("display").strip() : target;
+                boolean embed = matcher.group("embed") != null;
                 String path = targets.get(target.toLowerCase(Locale.ROOT));
 
-                if (path != null) {
-                    // Ohne .md: Mit Dateiendung liefert der Webserver beim Neuladen nicht die Anwendung aus
+                if (embed && AttachmentStore.isImage(target)) {
+                    Image image = new Image("/api/attachments/" + target, null);
+                    image.appendChild(new Text(target));
+                    text.insertBefore(image);
+                } else if (path != null) {
                     Link link = new Link("/notes/" + path.replaceFirst("\\.md$", ""), null);
                     link.appendChild(new Text(display));
                     text.insertBefore(link);
@@ -75,9 +83,12 @@ public class MarkdownRenderer {
 
             text.unlink();                                // den alten Knoten entfernen
         }
+
     }
 
-    /** @param title Titel der Notiz; eine gleichlautende Überschrift ganz am Anfang wird weggelassen */
+    /**
+     * @param title Titel der Notiz; eine gleichlautende Überschrift ganz am Anfang wird weggelassen
+     */
     public String render(String markdown, Map<String, String> targets, String title) {
         Node document = parser.parse(markdown);
         removeTitleHeading(document, title);
