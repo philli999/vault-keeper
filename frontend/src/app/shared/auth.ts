@@ -44,6 +44,10 @@ export class Auth {
   private async loadMe(): Promise<void> {
     this.me.set(await firstValueFrom(this.http.get<Me>('/api/me')));
   }
+
+  clear(): void {
+    this.me.set(null);
+  }
 }
 
 export const dmGuard: CanMatchFn = () =>
