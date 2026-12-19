@@ -60,7 +60,7 @@
     <nav class="toc" aria-label="Inhalt">
       <h2>Inhalt</h2>
       @for (entry of n.toc; track entry.id) {
-      <button type="button" [class]="'level-' + entry.level" (click)="scrollTo(entry.id)">
+      <button type="button" [class]="'level-' + entry.level" (click)="goTo(entry.id)">
         {{ entry.text }}
       </button>
       }

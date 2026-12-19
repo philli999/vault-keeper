@@ -203,7 +203,7 @@ class DemoVaultTest {
                         tuple("Aschewald", "parent"),
                         tuple("Schlüssel zur Mine", null),
                         tuple("Die Aschegilde", null));
-        assertThat(mine.embeds()).containsExactly("Karte von Dornbach.png");
+        assertThat(mine.embeds()).containsExactly("Dornbach.png");
         assertThat(mine.codeBlocks()).singleElement().satisfies(block -> {
             assertThat(block.language()).isEqualTo("encounter");
             assertThat(block.content()).contains("3: Goblin", "1: Aschewolf");
