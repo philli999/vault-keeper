@@ -27,6 +27,7 @@ export interface NoteDetail {
   links: LinkView[];
   backlinks: NoteRef[];
   embeds: string[];
+  toc: TocEntry[];
 }
 
 export interface SearchHit {
@@ -34,4 +35,10 @@ export interface SearchHit {
   title: string;
   category: string | null;
   snippet: string;
+}
+
+export interface TocEntry {
+  level: number;
+  text: string;
+  id: string;
 }

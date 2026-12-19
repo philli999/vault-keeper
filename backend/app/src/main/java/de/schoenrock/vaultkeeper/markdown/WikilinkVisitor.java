@@ -8,6 +8,7 @@ import org.commonmark.node.Text;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.StringJoiner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -15,7 +16,7 @@ import java.util.regex.Pattern;
 class WikilinkVisitor extends AbstractVisitor {
 
     private static final Pattern WIKILINK = Pattern.compile(
-            "(?<embed>!)?\\[\\[(?<target>[^\\]|#]+)(?:#[^\\]|]*)?(?:\\|(?<display>[^\\]]+))?]]");
+            "(?<embed>!)?\\[\\[(?<target>[^\\]|#]+)(?:#(?<heading>[^\\]|]*))?(?:\\|(?<display>[^\\]]+))?]]");
 
     private final Map<String, String> targets;
 
@@ -41,7 +42,10 @@ class WikilinkVisitor extends AbstractVisitor {
 
             // 2. Der Wikilink selbst
             String target = matcher.group("target").strip();
-            String display = matcher.group("display") != null ? matcher.group("display").strip() : target;
+            String heading = matcher.group("heading");
+            String display = matcher.group("display") != null
+                    ? matcher.group("display").strip()
+                    : displayOf(target, heading);
             boolean embed = matcher.group("embed") != null;
             String path = targets.get(target.toLowerCase(Locale.ROOT));
 
@@ -51,7 +55,7 @@ class WikilinkVisitor extends AbstractVisitor {
                 text.insertBefore(image);
             } else if (path != null) {
                 // Ohne .md: Mit Dateiendung liefert der Webserver beim Neuladen nicht die Anwendung aus
-                Link link = new Link("/notes/" + path.replaceFirst("\\.md$", ""), null);
+                Link link = new Link("/notes/" + path.replaceFirst("\\.md$", "") + fragmentOf(heading), null);
                 link.appendChild(new Text(display));
                 text.insertBefore(link);
             } else {
@@ -67,5 +71,29 @@ class WikilinkVisitor extends AbstractVisitor {
         }
 
         text.unlink();                                // den alten Knoten entfernen
+    }
+
+    /** "#Geschichte" → "#geschichte". Bei Blockverweisen (#^id) gibt es kein Fragment, Blöcke haben keine ID. */
+    private static String fragmentOf(String heading) {
+        if (heading == null || heading.isBlank() || heading.startsWith("^")) {
+            return "";
+        }
+        // Obsidian erlaubt verschachtelte Überschriften: [[Notiz#Kapitel#Abschnitt]] → der letzte Teil zählt
+        String last = heading.substring(heading.lastIndexOf('#') + 1);
+        return "#" + HeadingIds.slug(last);
+    }
+
+    /** Anzeige ohne Alias wie in Obsidian: [[Dornbach#Geschichte#Gründung]] → "Dornbach > Geschichte > Gründung". */
+    private static String displayOf(String target, String heading) {
+        if (heading == null || heading.isBlank()) {
+            return target;
+        }
+        StringJoiner display = new StringJoiner(" > ").add(target);
+        for (String part : heading.split("#")) {
+            if (!part.isBlank()) {
+                display.add(part.strip());
+            }
+        }
+        return display.toString();
     }
 }

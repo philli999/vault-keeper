@@ -3,6 +3,7 @@ package de.schoenrock.vaultkeeper.api;
 import de.schoenrock.vaultkeeper.markdown.EmbedSource;
 import de.schoenrock.vaultkeeper.markdown.EmbeddedNote;
 import de.schoenrock.vaultkeeper.markdown.MarkdownRenderer;
+import de.schoenrock.vaultkeeper.markdown.RenderedNote;
 import de.schoenrock.vaultkeeper.parser.WikiLink;
 import de.schoenrock.vaultkeeper.persistence.LinkEntity;
 import de.schoenrock.vaultkeeper.persistence.LinkRepository;
@@ -67,13 +68,13 @@ public class NoteQueryService {
             embedded.add(e.path());
             return e;
         });
-        String html = markdown.render(note.getBody(), targetsOf(note), note.getTitle(), recording);
+        RenderedNote rendered = markdown.render(note.getBody(), targetsOf(note), note.getTitle(), recording);
 
         return new NoteDetail(
                 note.getPath(), note.getTitle(), note.getCategory(),
                 note.getFrontmatter(), new LinkedHashSet<>(note.getTags()),
-                html,
-                linkViews, backlinks, List.copyOf(embedded));
+                rendered.html(),
+                linkViews, backlinks, List.copyOf(embedded), rendered.toc());
     }
 
     public List<SearchHit> search(String q) {
