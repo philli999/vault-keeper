@@ -5,7 +5,9 @@
   align-items: start;
 }
 
-.main-column { min-width: 0; }
+.main-column {
+  min-width: 0;
+}
 
 .infobox dl {
   display: grid;
@@ -23,7 +25,49 @@
   margin: 0;
 }
 
+aside {
+  position: sticky;
+  top: 16px;
+  align-self: start;
+}
+
+.toc {
+  margin-top: 16px;
+
+  h2 {
+    font: var(--mat-sys-title-small);
+    margin: 0 0 8px;
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    text-align: left;
+    font: var(--mat-sys-body-medium);
+    color: var(--mat-sys-on-surface-variant);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--mat-sys-surface-container);
+      color: var(--mat-sys-on-surface);
+    }
+  }
+
+  .level-3 {
+    padding-left: 24px;
+  }
+}
+
 @media (max-width: 900px) {
-  aside { order: -1; }
-  .detail { grid-template-columns: 1fr; }
+  aside {
+    order: -1;
+  }
+
+  .detail {
+    grid-template-columns: 1fr;
+  }
 }

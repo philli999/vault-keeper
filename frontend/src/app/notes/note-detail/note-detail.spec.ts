@@ -19,7 +19,8 @@ const elsa: NoteDetailDto = {
   html: '<p>Lebt in <a href="/notes/Orte/Dornbach">Dornbach</a>.</p>',
   links: [],
   backlinks: [{ path: 'NPCs/Harbin Oster.md', title: 'Harbin Oster' }],
-  embeds: []
+  embeds: [],
+  toc: []
 };
 
 describe('NoteDetail', () => {
@@ -104,9 +105,32 @@ describe('NoteDetail', () => {
   });
 
   it('zeigt ein Datum aus der Frontmatter deutsch an', async () => {
-  const el = await respond({ ...elsa, frontmatter: { category: 'session', played_on: '2026-10-24' } });
+    const el = await respond({ ...elsa, frontmatter: { category: 'session', played_on: '2026-10-24' } });
 
-  expect(el.textContent).toContain('Gespielt am');
-  expect(el.textContent).toContain('24. Oktober 2026');
+    expect(el.textContent).toContain('Gespielt am');
+    expect(el.textContent).toContain('24. Oktober 2026');
+  });
+
+  it('behält die IDs der Überschriften', async () => {
+    const el = await respond({ ...elsa, html: '<h2 id="geschichte">Geschichte</h2>' });
+
+    expect(el.querySelector('.note-body h2')?.id).toBe('geschichte');
+  });
+
+  it('springt beim Klick im Inhaltsverzeichnis zur Überschrift', async () => {
+  const scroll = vi.fn();
+  Element.prototype.scrollIntoView = scroll;
+  const el = await respond({
+    ...elsa,
+    html: '<h2 id="geschichte">Geschichte</h2><h2 id="wachen">Wachen</h2>',
+    toc: [
+      { level: 2, text: 'Geschichte', id: 'geschichte' },
+      { level: 2, text: 'Wachen', id: 'wachen' },
+    ],
+  });
+
+  (el.querySelectorAll<HTMLButtonElement>('.toc button')[1]).click();
+
+  expect(scroll).toHaveBeenCalled();
 });
 });

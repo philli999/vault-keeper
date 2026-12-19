@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, inject, input } from '@angular/core';
-import { Title } from '@angular/platform-browser';
-import { Router, RouterLink } from '@angular/router';
+import { afterNextRender, Component, computed, effect, inject, Injector, input } from '@angular/core';
+import { DomSanitizer, Title } from '@angular/platform-browser';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NoteApi } from '../note-api';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatChipsModule } from '@angular/material/chips';
@@ -12,7 +12,7 @@ import { categoryLabel } from '../categories';
 import { STAT_KEYS, StatBlock } from '../stat-block/stat-block';
 import { LinkView } from '../note.model';
 import { noteUrl } from '../note-path-matcher';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { VaultEvents } from '../../shared/vault-events';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -28,6 +28,8 @@ export class NoteDetail {
   private router = inject(Router);
   private title = inject(Title);
   private snackBar = inject(MatSnackBar);
+  private injector = inject(Injector);
+  private fragment = toSignal(inject(ActivatedRoute).fragment, { initialValue: null });
   private reloadPending = false;
 
   protected categoryLabel = categoryLabel;
@@ -35,6 +37,12 @@ export class NoteDetail {
 
   path = input.required<string>();
   note = this.api.detail(this.path);
+
+  private sanitizer = inject(DomSanitizer);
+
+/** Das Backend escaped HTML und prüft URLs selbst; Angulars Sanitizer würde sonst die IDs der Überschriften entfernen. */
+protected html = computed(() =>
+  this.note.hasValue() ? this.sanitizer.bypassSecurityTrustHtml(this.note.value().html) : '');
 
   notFound = computed(() =>
     (this.note.error() as HttpErrorResponse | undefined)?.status === 404);
@@ -82,6 +90,15 @@ export class NoteDetail {
         this.title.setTitle(`${this.note.value().title} – Vault Keeper`);
       }
     });
+
+    effect(() => {
+      const id = this.fragment();
+      if (!id || !this.note.hasValue()) {
+        return;
+      }
+      // erst nach dem Rendern steht das HTML der Notiz im DOM
+      afterNextRender(() => this.scrollTo(decodeURIComponent(id)), { injector: this.injector });
+    });
   }
 
   onBodyClick(event: MouseEvent) {
@@ -91,6 +108,15 @@ export class NoteDetail {
       event.preventDefault();
       this.router.navigateByUrl(href);
     }
+  }
+
+  protected goTo(id: string) {
+    this.router.navigate([], { fragment: id, replaceUrl: true });
+    this.scrollTo(id);   // auch beim zweiten Klick auf denselben Eintrag
+  }
+
+  private scrollTo(id: string) {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
 
@@ -135,3 +161,4 @@ function toParts(value: unknown, links: LinkView[]): FieldPart[] {
   const link = links.find(l => l.target === target.trim());
   return [{ text: alias ?? target, path: link?.targetPath ?? undefined }];
 }
+
