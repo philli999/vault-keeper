@@ -8,7 +8,7 @@ tags: [akt-1]
 
 Seit Jahren stillgelegt und mit einem schweren Tor verschlossen. Nur der [[Schlüssel zur Mine]] öffnet es.
 
-![[Karte von Dornbach.png]]
+![[Dornbach.png]]
 
 In den unteren Stollen hat [[Die Aschegilde]] ein Lager mit Feuerkristallen angelegt.
 
