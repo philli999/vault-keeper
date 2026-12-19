@@ -89,8 +89,9 @@ Rund 250 Tests im Backend und über 50 im Frontend:
 - **Persistenz:** gegen eine echte PostgreSQL mit Testcontainers, statt gegen eine Attrappe.
 - **WebSocket:** ein STOMP-Client im Test meldet sich an, schickt Kampfbefehle und prüft, wer was zu sehen bekommt.
 - **Frontend:** Komponenten, Routing und Stores mit Vitest. Cytoscape ist in den Tests durch eine Attrappe ersetzt.
+- **Ende-zu-Ende:** Playwright startet die App mit Datenbank und Demo-Vault per Docker Compose und testet im Browser Anmeldung, Notizen, Wikilinks, Inhaltsverzeichnis, Bilder, Zugriffsschutz und Live-Sync.
 
-GitHub Actions führt bei jedem Push alle Tests aus. Nach einem Merge auf `main` baut es das Docker-Image und legt es unter `ghcr.io/philli999/vault-keeper` ab.
+GitHub Actions führt bei jedem Push alle Tests aus, die Ende-zu-Ende-Tests gegen das frisch gebaute Image. Nach einem Merge auf `main` legt es das Docker-Image unter `ghcr.io/philli999/vault-keeper` ab.
 
 ## Entwickeln
 
@@ -121,6 +122,19 @@ npx ng test --watch=false
 
 Unter Windows heißt der Maven-Aufruf `mvnw` statt `./mvnw`.
 
+Die Ende-zu-Ende-Tests bauen das Image aus dem aktuellen Stand und starten es auf Port 8090, getrennt von der Entwicklungsumgebung. Docker muss laufen:
+
+```bash
+# im Ordner e2e
+npm ci
+npx playwright install chromium
+npx playwright test
+```
+
+`npx playwright test --ui` zeigt jeden Schritt im Browser, `npx playwright show-report` den letzten Bericht. Aufräumen mit `docker compose -p vault-keeper-e2e down -v`.
+
+Unter Windows wird der Test für den Live-Sync übersprungen: Docker Desktop meldet Änderungen in Windows-Ordnern nicht an den Container. In der CI unter Linux läuft er mit.
+
 ## Ausblick
 
-Als Nächstes geplant sind ein Kompendium mit Bestiarium und Regeln aus den eigenen Notizen, das Finden unverlinkter Erwähnungen und Ende-zu-Ende-Tests. Alle Ideen stehen in den [Issues](../../issues).
+Als Nächstes geplant sind ein Kompendium mit Bestiarium und Regeln aus den eigenen Notizen und das Finden unverlinkter Erwähnungen. Alle Ideen stehen in den [Issues](../../issues).
