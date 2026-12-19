@@ -103,11 +103,30 @@ interface FieldPart {
 const WIKILINK = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?]]/g;
 const SINGLE_WIKILINK = /^\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?]]$/;
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+
+function formatDate(text: string): string | null {
+  if (ISO_DATE.test(text)) {
+    return new Date(`${text}T00:00:00`)
+      .toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  if (ISO_DATE_TIME.test(text)) {
+    return new Date(text)
+      .toLocaleString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+  return null;
+}
+
 function toParts(value: unknown, links: LinkView[]): FieldPart[] {
   if (Array.isArray(value)) {
     return value.flatMap(element => toParts(element, links));
   }
   const text = String(value).trim();
+  const date = formatDate(text);
+  if (date) {
+    return [{ text: date }];
+  }
   const match = SINGLE_WIKILINK.exec(text);
   if (!match) {
     return [{ text: text.replace(WIKILINK, (_, target, alias) => alias ?? target) }];

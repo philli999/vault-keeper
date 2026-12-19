@@ -102,4 +102,11 @@ describe('NoteDetail', () => {
     TestBed.tick();
     // keine zweite Anfrage: verify() im afterEach prüft das
   });
+
+  it('zeigt ein Datum aus der Frontmatter deutsch an', async () => {
+  const el = await respond({ ...elsa, frontmatter: { category: 'session', played_on: '2026-10-24' } });
+
+  expect(el.textContent).toContain('Gespielt am');
+  expect(el.textContent).toContain('24. Oktober 2026');
+});
 });

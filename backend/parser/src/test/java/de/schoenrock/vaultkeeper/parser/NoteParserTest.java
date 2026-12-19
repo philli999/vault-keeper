@@ -216,6 +216,43 @@ class NoteParserTest {
             assertThat(note.issues()).extracting(ParseIssue::severity)
                     .containsExactly(Severity.WARNING, Severity.WARNING);
         }
+
+        @Test
+        void liestDatumAlsIsoText() {
+            var note = parser.parse("Sessions/Session 01.md", """
+            ---
+            category: session
+            played_on: 2026-10-24
+            ---
+            # Session 01
+            """);
+
+            assertThat(note.frontmatter()).containsEntry("played_on", "2026-10-24");
+        }
+
+        @Test
+        void liestDatumMitUhrzeitAlsIsoText() {
+            var note = parser.parse("Sessions/Session 02.md", """
+            ---
+            played_on: 2026-10-24 19:30:00
+            ---
+            """);
+
+            assertThat(note.frontmatter()).containsEntry("played_on", "2026-10-24T19:30:00Z");
+        }
+
+        @Test
+        void wandeltDatenInListenUm() {
+            var note = parser.parse("Sessions/Bogen.md", """
+            ---
+            dates:
+              - 2026-10-24
+              - 2026-11-07
+            ---
+            """);
+
+            assertThat(note.frontmatter()).containsEntry("dates", List.of("2026-10-24", "2026-11-07"));
+        }
     }
 
     @Nested

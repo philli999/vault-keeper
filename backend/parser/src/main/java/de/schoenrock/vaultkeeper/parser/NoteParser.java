@@ -6,9 +6,13 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 import org.yaml.snakeyaml.error.MarkedYAMLException;
 import org.yaml.snakeyaml.error.YAMLException;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.Date;
 
 public class NoteParser {
 
@@ -132,7 +136,7 @@ public class NoteParser {
 
         if (data instanceof Map<?, ?> map) {
             for (var entry : map.entrySet()) {
-                fields.put(String.valueOf(entry.getKey()), entry.getValue());
+                fields.put(String.valueOf(entry.getKey()), normalize(entry.getValue()));
             }
         } else if (data != null) {
             issues.add(new ParseIssue(Severity.WARNING, "Frontmatter enthält keine Felder"));
@@ -373,6 +377,25 @@ public class NoteParser {
         }
         String stripped = s.strip();
         return stripped.isEmpty() ? null : stripped;
+    }
+
+    private static Object normalize(Object value) {
+        return switch (value) {
+            case Date date -> {
+                Instant instant = date.toInstant();
+                LocalDate day = instant.atZone(ZoneOffset.UTC).toLocalDate();
+                yield instant.equals(day.atStartOfDay(ZoneOffset.UTC).toInstant())
+                        ? day.toString()                 // nur ein Tag: "2026-10-24"
+                        : instant.toString();            // mit Uhrzeit: "2026-10-24T19:30:00Z"
+            }
+            case Map<?, ?> map -> {
+                Map<String, Object> result = new LinkedHashMap<>();
+                map.forEach((k, v) -> result.put(String.valueOf(k), normalize(v)));
+                yield result;
+            }
+            case List<?> list -> list.stream().map(NoteParser::normalize).toList();
+            case null, default -> value;
+        };
     }
 
 }
