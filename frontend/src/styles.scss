@@ -156,3 +156,7 @@ details[open] > summary.callout-title::after {
 .note-body tbody tr:hover {
   background: var(--mat-sys-surface-container);
 }
+
+.note-body :is(h2, h3, h4, h5, h6) {
+  scroll-margin-top: 80px;   // Höhe deiner Toolbar plus etwas Luft
+}

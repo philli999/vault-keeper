@@ -13,28 +13,40 @@ class MarkdownRendererTest {
     private final MarkdownRenderer renderer = new MarkdownRenderer();
     private final Map<String, String> targets = Map.of("greta", "NPCs/Greta.md");
 
+    private String html(String markdown, Map<String, String> targets) {
+        return html(markdown, targets, null);
+    }
+
+    private String html(String markdown, Map<String, String> targets, String title) {
+        return html(markdown, targets, title, EmbedSource.NONE);
+    }
+
+    private String html(String markdown, Map<String, String> targets, String title, EmbedSource embeds) {
+        return renderer.render(markdown, targets, title, embeds).html();
+    }
+
     @Test
     void escapesRawHtml() {
-        assertThat(renderer.render("<script>alert(1)</script>", targets))
+        assertThat(html("<script>alert(1)</script>", targets))
                 .doesNotContain("<script>")
                 .contains("&lt;script&gt;");
     }
 
     @Test
     void rendersResolvedWikilinkAsLink() {
-        assertThat(renderer.render("Hier wohnt [[Greta|die Müllerin]].", targets))
+        assertThat(html("Hier wohnt [[Greta|die Müllerin]].", targets))
                 .contains("href=\"/notes/NPCs/Greta\"")
                 .contains(">die Müllerin</a>");
     }
 
     @Test
     void rendersUnresolvedWikilinkAsText() {
-        assertThat(renderer.render("Hier wohnt [[Gerd Müller]].", targets)).contains("Hier wohnt Gerd Müller");
+        assertThat(html("Hier wohnt [[Gerd Müller]].", targets)).contains("Hier wohnt Gerd Müller");
     }
 
     @Test
     void keepsWikilinkInInlineCode() {
-        assertThat(renderer.render("Schreib `[[Greta]]` für einen Link.", targets))
+        assertThat(html("Schreib `[[Greta]]` für einen Link.", targets))
                 .contains("<code>[[Greta]]</code>")
                 .doesNotContain("<a ");
     }
@@ -43,44 +55,44 @@ class MarkdownRendererTest {
     void encodesSpacesInLinkTarget() {
         Map<String, String> withSpace = Map.of("elsa brandt", "NPCs/Elsa Brandt.md");
 
-        assertThat(renderer.render("Frag [[Elsa Brandt]].", withSpace))
+        assertThat(html("Frag [[Elsa Brandt]].", withSpace))
                 .contains("href=\"/notes/NPCs/Elsa%20Brandt\"");
     }
 
     @Test
     void removesJavascriptLinks() {
-        assertThat(renderer.render("[Klick](javascript:alert(1))", targets))
+        assertThat(html("[Klick](javascript:alert(1))", targets))
                 .doesNotContain("javascript:");
     }
 
     @Test
     void dropsHeadingThatRepeatsTitle() {
-        assertThat(renderer.render("# Dornbach\n\nGrenzdorf.", targets, "Dornbach"))
+        assertThat(html("# Dornbach\n\nGrenzdorf.", targets, "Dornbach"))
                 .doesNotContain("<h1>")
                 .contains("<p>Grenzdorf.</p>");
     }
 
     @Test
     void keepsHeadingWithOtherText() {
-        assertThat(renderer.render("# Geschichte\n\nText.", targets, "Dornbach"))
-                .contains("<h1>Geschichte</h1>");
+        assertThat(html("# Geschichte\n\nText.", targets, "Dornbach"))
+                .contains("<h1 id=\"geschichte\">Geschichte</h1>");
     }
 
     @Test
     void keepsTitleHeadingLaterInText() {
-        assertThat(renderer.render("Einleitung.\n\n# Dornbach", targets, "Dornbach"))
-                .contains("<h1>Dornbach</h1>");
+        assertThat(html("Einleitung.\n\n# Dornbach", targets, "Dornbach"))
+                .contains("<h1 id=\"dornbach\">Dornbach</h1>");
     }
 
     @Test
     void keepsSmallerHeadingWithTitle() {
-        assertThat(renderer.render("## Dornbach", targets, "Dornbach"))
-                .contains("<h2>Dornbach</h2>");
+        assertThat(html("## Dornbach", targets, "Dornbach"))
+                .contains("<h2 id=\"dornbach\">Dornbach</h2>");
     }
 
     @Test
     void rendersImageEmbedAsImage() {
-        assertThat(renderer.render("![[Karte von Dornbach.png]]", targets))
+        assertThat(html("![[Karte von Dornbach.png]]", targets))
                 .contains("<img src=\"/api/attachments/Karte%20von%20Dornbach.png\"")
                 .contains("alt=\"Karte von Dornbach.png\"")
                 .doesNotContain("!");
@@ -88,27 +100,27 @@ class MarkdownRendererTest {
 
     @Test
     void rendersNoteEmbedAsLink() {
-        assertThat(renderer.render("![[Greta]]", targets))
+        assertThat(html("![[Greta]]", targets))
                 .contains("href=\"/notes/NPCs/Greta\"")
                 .doesNotContain("!");
     }
 
     @Test
     void rendersUnresolvedEmbedWithoutExclamationMark() {
-        assertThat(renderer.render("![[Gibt es nicht]]", targets))
+        assertThat(html("![[Gibt es nicht]]", targets))
                 .contains("Gibt es nicht")
                 .doesNotContain("!");
     }
 
     @Test
     void keepsExclamationMarkInNormalText() {
-        assertThat(renderer.render("Achtung! Hier wohnt [[Greta]].", targets))
+        assertThat(html("Achtung! Hier wohnt [[Greta]].", targets))
                 .contains("Achtung!");
     }
 
     @Test
     void rendersEachWikilinkOnce() {
-        assertThat(renderer.render("Hier wohnt [[Greta]].", targets))
+        assertThat(html("Hier wohnt [[Greta]].", targets))
                 .isEqualTo("<p>Hier wohnt <a rel=\"nofollow\" href=\"/notes/NPCs/Greta\">Greta</a>.</p>\n");
     }
 
@@ -130,7 +142,7 @@ class MarkdownRendererTest {
 
     @Test
     void embedsWholeNote() {
-        assertThat(renderer.render("![[Wachen]]", Map.of(), null, embeds))
+        assertThat(html("![[Wachen]]", Map.of(), null, embeds))
                 .contains("class=\"note-embed\"")
                 .contains("href=\"/notes/Encounter/Wachen\"")
                 .contains("Zwei")
@@ -139,13 +151,13 @@ class MarkdownRendererTest {
 
     @Test
     void resolvesLinksInsideEmbedWithItsOwnTargets() {
-        assertThat(renderer.render("![[Wachen]]", Map.of(), null, embeds))
+        assertThat(html("![[Wachen]]", Map.of(), null, embeds))
                 .contains("href=\"/notes/NPCs/Greta\"");
     }
 
     @Test
     void embedsOnlyTheSection() {
-        assertThat(renderer.render("![[Kapitel#Tor]]", Map.of(), null, embeds))
+        assertThat(html("![[Kapitel#Tor]]", Map.of(), null, embeds))
                 .contains("Geschlossen")
                 .doesNotContain("Regen")
                 .doesNotContain("Dunkel");
@@ -153,28 +165,28 @@ class MarkdownRendererTest {
 
     @Test
     void stopsAtCycles() {
-        String html = renderer.render("![[A]]", Map.of(), null, embeds);
+        String html = html("![[A]]", Map.of(), null, embeds);
 
         assertThat(html.split("class=\"note-embed\"", -1)).hasSize(3);   // A und darin B, dann Schluss
     }
 
     @Test
     void keepsEmbedInSentenceAsLink() {
-        assertThat(renderer.render("Siehe ![[Greta]] dort.", targets, null, embeds))
+        assertThat(html("Siehe ![[Greta]] dort.", targets, null, embeds))
                 .contains("href=\"/notes/NPCs/Greta\"")
                 .doesNotContain("note-embed");
     }
 
     @Test
     void showsUnknownEmbedAsText() {
-        assertThat(renderer.render("![[Gibt es nicht]]", targets, null, embeds))
+        assertThat(html("![[Gibt es nicht]]", targets, null, embeds))
                 .contains("Gibt es nicht")
                 .doesNotContain("note-embed");
     }
 
     @Test
     void rendersCallout() {
-        assertThat(renderer.render("> [!warning] Falle\n> Pfeile aus der Wand.", targets))
+        assertThat(html("> [!warning] Falle\n> Pfeile aus der Wand.", targets))
                 .contains("class=\"callout callout-warning\"")
                 .contains(">Falle<")
                 .contains("<p>Pfeile aus der Wand.</p>")
@@ -184,48 +196,48 @@ class MarkdownRendererTest {
 
     @Test
     void usesTypeAsTitleWhenMissing() {
-        assertThat(renderer.render("> [!tip]\n> Text", targets)).contains(">Tip<");
+        assertThat(html("> [!tip]\n> Text", targets)).contains(">Tip<");
     }
 
     @Test
     void rendersFoldableCallouts() {
-        assertThat(renderer.render("> [!note]- Zu\n> Text", targets))
+        assertThat(html("> [!note]- Zu\n> Text", targets))
                 .contains("<details class=\"callout callout-note\">");
-        assertThat(renderer.render("> [!note]+ Auf\n> Text", targets))
+        assertThat(html("> [!note]+ Auf\n> Text", targets))
                 .contains("<details class=\"callout callout-note\" open=\"\">");
     }
 
     @Test
     void rendersMarkdownAndLinksInsideCallout() {
-        assertThat(renderer.render("> [!info]\n> **Wichtig:** frag [[Greta]]", targets))
+        assertThat(html("> [!info]\n> **Wichtig:** frag [[Greta]]", targets))
                 .contains("<strong>Wichtig:</strong>")
                 .contains("href=\"/notes/NPCs/Greta\"");
     }
 
     @Test
     void keepsNormalQuote() {
-        assertThat(renderer.render("> Nur ein Zitat", targets))
+        assertThat(html("> Nur ein Zitat", targets))
                 .contains("<blockquote>")
                 .doesNotContain("callout");
     }
 
     @Test
     void escapesCalloutTitle() {
-        assertThat(renderer.render("> [!note] <script>alert(1)</script>\n> Text", targets))
+        assertThat(html("> [!note] <script>alert(1)</script>\n> Text", targets))
                 .doesNotContain("<script>")
                 .contains("&lt;script&gt;");
     }
 
     @Test
     void rendersNestedCallouts() {
-        String html = renderer.render("> [!note] Außen\n> > [!tip] Innen\n> > Text", targets);
+        String html = html("> [!note] Außen\n> > [!tip] Innen\n> > Text", targets);
 
         assertThat(html.split("class=\"callout ", -1)).hasSize(3);
     }
 
     @Test
     void rendersAdmonition() {
-        assertThat(renderer.render("```ad-warning\ntitle: Falle\nPfeile aus **der Wand**.\n```", targets))
+        assertThat(html("```ad-warning\ntitle: Falle\nPfeile aus **der Wand**.\n```", targets))
                 .contains("class=\"callout callout-warning\"")
                 .contains(">Falle<")
                 .contains("<strong>der Wand</strong>")
@@ -234,14 +246,14 @@ class MarkdownRendererTest {
 
     @Test
     void keepsNormalCodeBlock() {
-        assertThat(renderer.render("```java\nint x = 1;\n```", targets))
+        assertThat(html("```java\nint x = 1;\n```", targets))
                 .contains("<code class=\"language-java\">")
                 .doesNotContain("callout");
     }
 
     @Test
     void rendersTable() {
-        assertThat(renderer.render("| Gegner | Anzahl |\n| --- | ---: |\n| [[Greta]] | 3 |", targets))
+        assertThat(html("| Gegner | Anzahl |\n| --- | ---: |\n| [[Greta]] | 3 |", targets))
                 .contains("<table>")
                 .contains("<th>Gegner</th>")
                 .contains("href=\"/notes/NPCs/Greta\"")
@@ -250,8 +262,44 @@ class MarkdownRendererTest {
 
     @Test
     void embedsTableByBlockId() {
-        assertThat(renderer.render("![[Tabelle#^werte]]", Map.of(), null, embeds))
+        assertThat(html("![[Tabelle#^werte]]", Map.of(), null, embeds))
                 .contains("<table>")
                 .doesNotContain("Danach");
+    }
+
+    @Test
+    void liefertInhaltsverzeichnisPassendZuDenIds() {
+        var note = renderer.render("""
+            ## Wachen
+            #### Wachen
+            ## Wachen
+            ### Höhle
+            """, Map.of(), null, EmbedSource.NONE);
+
+        assertThat(note.toc()).containsExactly(
+                new TocEntry(2, "Wachen", "wachen"),
+                new TocEntry(2, "Wachen", "wachen-3"),
+                new TocEntry(3, "Höhle", "höhle"));
+        assertThat(note.html())
+                .contains("<h2 id=\"wachen\">", "<h4 id=\"wachen-2\">", "<h2 id=\"wachen-3\">", "<h3 id=\"höhle\">");
+    }
+
+    @Test
+    void zeigtLinkAufUeberschriftWieObsidian() {
+        assertThat(html("Siehe [[Greta#Geschichte]].", targets))
+                .contains(">Greta &gt; Geschichte</a>");
+    }
+
+    @Test
+    void zeigtVerschachtelteUeberschriften() {
+        assertThat(html("[[Greta#Kapitel#Abschnitt]]", targets))
+                .contains(">Greta &gt; Kapitel &gt; Abschnitt</a>");
+    }
+
+    @Test
+    void aliasGehtVorUeberschrift() {
+        assertThat(html("[[Greta#Geschichte|ihre Chronik]]", targets))
+                .contains(">ihre Chronik</a>")
+                .doesNotContain("&gt; Geschichte");
     }
 }

@@ -18,7 +18,7 @@
 </header>
 <div class="detail">
   <div class="main-column">
-    <article class="note-body" [innerHTML]="n.html" (click)="onBodyClick($event)"></article>
+    <article class="note-body" [innerHTML]="html()" (click)="onBodyClick($event)"></article>
 
     @if (n.backlinks.length) {
     <section>
@@ -32,8 +32,9 @@
     }
   </div>
 
-  @if (fields().length) {
+  @if(fields().length || n.toc.length > 1){
   <aside>
+    @if (fields().length) {
     <mat-card appearance="outlined" class="infobox">
       <mat-card-header>
         <mat-card-title>{{ n.title }}</mat-card-title>
@@ -54,6 +55,17 @@
         </dl>
       </mat-card-content>
     </mat-card>
+    }
+    @if (n.toc.length > 1) {
+    <nav class="toc" aria-label="Inhalt">
+      <h2>Inhalt</h2>
+      @for (entry of n.toc; track entry.id) {
+      <button type="button" [class]="'level-' + entry.level" (click)="scrollTo(entry.id)">
+        {{ entry.text }}
+      </button>
+      }
+    </nav>
+    }
   </aside>
   }
 </div>
