@@ -26,6 +26,18 @@ public class NoteParser {
             "monster", "item", "reward", "spell", "rule", "hazard",       // Kompendium
             "class", "subclass");
 
+    private static final List<String> KIND = List.of("kind");
+
+    private static final Map<String, List<String>> REQUIRED_FIELDS = Map.of(
+            "session", List.of("campaign", "played_on"),
+            "pc", List.of("campaign", "player"),
+            "chapter", List.of("adventure"),
+            "section", List.of("adventure", "chapter"),
+            "location", KIND,
+            "item", KIND,
+            "reward", KIND,
+            "spell", List.of("level", "school"));
+
     /**
      * Byte Order Mark, den manche Windows-Editoren an den Dateianfang schreiben.
      */

@@ -39,6 +39,7 @@ class VaultHealthIndicatorTest {
         Files.writeString(dir.resolve("Dorf.md"), """
                 ---
                 category: location
+                kind: village
                 ---
                 Ein Dorf.
                 """);
