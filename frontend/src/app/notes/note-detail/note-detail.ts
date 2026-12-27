@@ -53,7 +53,7 @@ protected html = computed(() =>
     }
     const note = this.note.value();
     return Object.entries(note.frontmatter)
-      .filter(([key, value]) => !HIDDEN_KEYS.has(key) && !STAT_KEYS.has(key) && value != null && value !== '')
+      .filter(([key, value]) => !HIDDEN_KEYS.has(key) && !STAT_KEYS.has(key) && isShown(value))
       .map(([key, value]) => ({
         key,
         label: fieldLabel(key),
@@ -120,7 +120,28 @@ protected html = computed(() =>
   }
 }
 
-const HIDDEN_KEYS = new Set(['category', 'aliases', 'tags']);
+/**
+ * Felder, die nur Obsidian und seine Plugins brauchen: Fantasy Statblocks (statblock, name),
+ * das Aussehen der Notiz (cssclasses, obsidianUIMode, NoteIcon) und Bilder.
+ */
+const HIDDEN_KEYS = new Set([
+  'category', 'aliases', 'tags',
+  'statblock', 'name', 'cssclasses', 'obsidianUIMode', 'NoteIcon', 'image', 'token',
+]);
+
+/**
+ * Leere Werte und verschachtelte Werte wie Bildkarten, Stufen oder Aktionen eines Monsters
+ * stehen nicht in der Infobox, sie bekommen später eigene Darstellungen.
+ */
+function isShown(value: unknown): boolean {
+  if (value == null || value === '') {
+    return false;
+  }
+  if (Array.isArray(value)) {
+    return value.length > 0 && value.every(v => v == null || typeof v !== 'object');
+  }
+  return typeof value !== 'object';
+}
 interface FieldPart {
   text: string;
   path?: string;

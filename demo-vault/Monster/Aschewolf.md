@@ -1,6 +1,6 @@
 ---
 category: monster
-creature_type: beast
+type: beast
 size: medium
 ac: 13
 hp: 18

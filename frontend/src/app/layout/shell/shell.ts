@@ -10,7 +10,7 @@ import { MatTooltipModule } from '@angular/material/tooltip'
 import { RouterOutlet, RouterLink, Router } from '@angular/router';
 import { map, catchError, of } from 'rxjs';
 import { AppInfo } from '../../info/app-info';
-import { CATEGORIES } from '../../notes/categories';
+import { CATEGORY_GROUPS } from '../../notes/categories';
 import { SearchField } from '../../search/search-field/search-field';
 import { VaultEvents } from '../../shared/vault-events';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
@@ -29,7 +29,7 @@ export class Shell {
   private auth = inject(Auth);
   private router = inject(Router);
 
-  protected categories = CATEGORIES;
+  protected categoryGroups = CATEGORY_GROUPS;
 
   isHandset = toSignal(
     inject(BreakpointObserver).observe(Breakpoints.Handset).pipe(map(r => r.matches)),

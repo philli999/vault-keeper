@@ -111,6 +111,22 @@ describe('NoteDetail', () => {
     expect(el.textContent).toContain('24. Oktober 2026');
   });
 
+  it('zeigt keine Felder, die nur Obsidian braucht, und keine verschachtelten Werte', async () => {
+    const el = await respond({ ...elsa, frontmatter: {
+      category: 'npc', extends: 'Spion', statblock: true, name: 'Elsa Brandt',
+      cssclasses: ['json5e-note'], items: [],
+      cards: [{ image: '[[Dornbach.png]]', title: 'Dorf', link: '[[Dornbach]]' }],
+    } });
+    const fields = el.querySelector('dl')?.textContent ?? '';
+
+    expect(fields).toContain('Werte von');
+    expect(fields).toContain('Spion');
+    expect(fields).not.toContain('statblock');
+    expect(fields).not.toContain('json5e-note');
+    expect(fields).not.toContain('[object Object]');
+    expect(fields).not.toContain('Gegenstände');
+  });
+
   it('behält die IDs der Überschriften', async () => {
     const el = await respond({ ...elsa, html: '<h2 id="geschichte">Geschichte</h2>' });
 

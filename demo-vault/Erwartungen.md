@@ -22,10 +22,10 @@ Für jede Notiz steht hier, was der Parser herauslesen soll. In Modul 2 wird jed
 | --- | --- | --- | --- | --- |
 | `NPCs/Dimly Eisenhand.md` | npc | Kalibrum, Aschewald | händler | Warnung: `location` ist kein Link |
 | `NPCs/Elsa Brandt.md` | npc | Die Stadtwache (faction), Dornbach (location), Harbin Oster | – | – |
-| `NPCs/Harbin Oster.md` | npc | Haus des Dorfvorstehers | mysterium | – |
+| `NPCs/Harbin Oster.md` | npc | Schlüssel zur Mine (items), Haus des Dorfvorstehers | mysterium | – |
 | `NPCs/Mira Eisenhand.md` | npc | Zum Rostigen Kessel (location), Zum Rostigen Kessel, Die Aschegilde | informantin | – |
 | `NPCs/Mira Kuhnis.md` | npc | Der Verlorene Turm (location) → unaufgelöst, Varek der Graue, Taran Lamoth, Die Aschegilde | – | – |
-| `NPCs/Taran Lamoth.md` | npc | Die Aschegilde (faction), Zum Rostigen Kessel (location), Goblin (statblock), Varek der Graue, Der Verlorene Turm → unaufgelöst | – | – |
+| `NPCs/Taran Lamoth.md` | npc | Die Aschegilde (faction), Zum Rostigen Kessel (location), Varek der Graue, Der Verlorene Turm → unaufgelöst | – | – |
 | `NPCs/Varek der Graue.md` | npc | Die Aschegilde (faction), Der Verlorene Turm (location) → unaufgelöst, Dornbach | boss, akt-1 | – |
 | `Monster/Aschewolf.md` | monster | Aschewald, Wolf (XMM) → unaufgelöst | eigenbau | – |
 | `Monster/Goblin.md` | monster | – | – | – |
@@ -37,12 +37,12 @@ Für jede Notiz steht hier, was der Parser herauslesen soll. In Modul 2 wird jed
 | `Fraktionen/Die Aschegilde.md` | faction | Varek der Graue (leader), Der Verlorene Turm (headquarters) → unaufgelöst, Dornbach, Alte Mine, Varek der Graue, Taran Lamoth | akt-1 | – |
 | `Fraktionen/Die Stadtwache.md` | faction | Elsa Brandt (leader), Dornbach (headquarters), Harbin Oster | – | – |
 | `Gegenstände/Kalibrum.md` | item | Aschewald, Dimly Eisenhand | artefakt, legende | – |
-| `Gegenstände/Schlüssel zur Mine.md` | item | Harbin Oster (owner), Alte Mine, Haus des Dorfvorstehers#Arbeitszimmer | hinweis | – |
+| `Gegenstände/Schlüssel zur Mine.md` | item | Alte Mine, Haus des Dorfvorstehers#Arbeitszimmer | hinweis | – |
 | `Sessions/Session 01.md` | session | Mira Eisenhand (npcs), Der Graue (npcs) → Varek der Graue, Zum Rostigen Kessel (locations), Dornbach#Geschichte | hinweis | – |
 | `Sessions/Session 02.md` | session | Elsa Brandt (npcs), Harbin Oster (npcs), Dimly Eisenhand (npcs), Haus des Dorfvorstehers (locations), Dornbach (locations), Hauptfrau Brandt → Elsa Brandt, Harbin Oster, Schlüssel zur Mine, Kalibrum | hinweis | – |
 | `Sessions/Session 03.md` | session | Taran Lamoth (npcs), Mira Kuhnis (npcs), Aschewald (locations), Alte Mine (locations), Taran Lamoth, Aschewald, Alte Mine, Die Aschegilde#Ziele, Mira Kuhnis | hinweis, akt-1 | – |
 | `Sonstiges/Gerüchte.md` | – | Aschewald, Zum Rostigen Kessel, Varek der Graue | – | – |
-| `Sonstiges/Göttin der Asche.md` | deity | Die Aschegilde | – | Warnung: unbekannte Kategorie `deity` |
+| `Sonstiges/Göttin der Asche.md` | deity | Die Aschegilde | – | – |
 | `Sonstiges/Kaputt.md` | – | – | – | Fehler: YAML ungültig |
 | `Sonstiges/Leer.md` | – | – | – | – |
 

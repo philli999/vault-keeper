@@ -37,12 +37,15 @@
         <mat-icon matListItemIcon>apps</mat-icon>
         <span matListItemTitle>Alle</span>
       </a>
-      @for (category of categories; track category.key) {
+      @for (group of categoryGroups; track group.name) {
+      <h3 matSubheader>{{ group.name }}</h3>
+      @for (category of group.categories; track category.key) {
       <a mat-list-item routerLink="/" [queryParams]="{ category: category.key }"
         (click)="isHandset() && sidenav.close()">
         <mat-icon matListItemIcon>{{ category.icon }}</mat-icon>
         <span matListItemTitle>{{ category.label }}</span>
       </a>
+      }
       }
     </mat-nav-list>
   </mat-sidenav>

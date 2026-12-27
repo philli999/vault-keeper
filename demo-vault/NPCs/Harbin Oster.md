@@ -4,6 +4,7 @@ species: Elf
 gender: male
 role: Dorfvorsteher
 status: dead
+items: ["[[Schlüssel zur Mine]]"]
 tags:
   - mysterium
 ---
