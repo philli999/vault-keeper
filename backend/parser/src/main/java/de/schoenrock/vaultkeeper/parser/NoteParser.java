@@ -17,10 +17,14 @@ import java.util.Date;
 public class NoteParser {
 
     /**
-     * Kategorien laut README des Demo-Vaults.
+     * Kategorien laut README des Demo-Vaults, Abschnitt "Kategorien".
      */
-    private static final Set<String> KNOWN_CATEGORIES =
-            Set.of("npc", "monster", "location", "faction", "session", "item");
+    private static final Set<String> KNOWN_CATEGORIES = Set.of(
+            "campaign", "session", "pc",                                  // Kampagnen
+            "adventure", "chapter", "section",                            // Abenteuer
+            "npc", "location", "faction", "deity",                        // Welt
+            "monster", "item", "reward", "spell", "rule", "hazard",       // Kompendium
+            "class", "subclass");
 
     /**
      * Byte Order Mark, den manche Windows-Editoren an den Dateianfang schreiben.
@@ -40,9 +44,14 @@ public class NoteParser {
 
     private static final Pattern INLINE_CODE = Pattern.compile("`[^`]*`");
 
+    /**
+     * Felder, deren Werte Links sind, einzeln oder als Liste. {@code extends} gehört nicht dazu:
+     * Es nennt ein Monster als Text, so wie Fantasy Statblocks es erwartet (E25).
+     */
     private static final Set<String> LINK_FIELDS = Set.of(
-            "location", "faction", "parent", "leader", "headquarters",
-            "owner", "statblock", "npcs", "locations");
+            "location", "locations", "faction", "parent", "leader", "headquarters", "owner",
+            "npcs", "campaign", "module", "items", "rewards",
+            "adventure", "chapter", "based_on", "up", "prev", "next");
 
     /**
      * Ergebnis des Abtrennens: Frontmatter-Text und restlicher Text der Notiz.
@@ -75,7 +84,8 @@ public class NoteParser {
         String title = titleFrom(path);
         Split split = split(content.lines().toList());
         YamlResult yaml = readYaml(split.frontmatter(), issues);
-        String category = categoryFrom(yaml.fields(), split.hasFrontmatter() && yaml.valid(), issues);
+        boolean checkCategory = split.hasFrontmatter() && yaml.valid() && !isFolderNote(path, yaml.fields());
+        String category = categoryFrom(yaml.fields(), checkCategory, issues);
         List<WikiLink> links = new ArrayList<>(frontmatterLinks(yaml.fields(), issues));
         CodeExtract code = separateCodeFromText(split.body());
 
@@ -94,6 +104,19 @@ public class NoteParser {
         return fileName.endsWith(".md")
                 ? fileName.substring(0, fileName.length() - ".md".length())
                 : fileName;
+    }
+
+    /**
+     * Eine Ordnernotiz heißt wie ihr Ordner, etwa {@code Items/Items.md}, und hat kein
+     * {@code category}. Sie ist ein Inhaltsverzeichnis und braucht keine Kategorie (E26).
+     */
+    private boolean isFolderNote(String path, Map<String, Object> fields) {
+        int slash = path.lastIndexOf('/');
+        if (slash < 0 || fields.containsKey("category")) {
+            return false;
+        }
+        String folder = path.substring(path.lastIndexOf('/', slash - 1) + 1, slash);
+        return folder.equals(titleFrom(path));
     }
 
     /**

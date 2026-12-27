@@ -1,6 +1,5 @@
 ---
 category: item
-owner: "[[Harbin Oster]]"
 tags: [hinweis]
 ---
 # Schlüssel zur Mine

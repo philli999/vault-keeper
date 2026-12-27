@@ -7,7 +7,7 @@ status: alive
 attitude: hostile
 faction: "[[Die Aschegilde]]"
 location: "[[Zum Rostigen Kessel]]"
-statblock: "[[Goblin]]"
+extends: Goblin
 hp: 24
 ---
 [[Varek der Graue|Der Graue]] hat ihm aufgetragen die Dorfbewohner zu bespitzeln und ihm im [[Der Verlorene Turm|Verlorenen Turm]] Bericht zu erstatten.

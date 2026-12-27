@@ -120,6 +120,7 @@ class DemoVaultTest {
 
         assertThat(harbin.category()).isEqualTo("npc");
         assertThat(harbin.links()).containsExactly(
+                new WikiLink("Schlüssel zur Mine", null, null, "items"),     // Besitz steht beim Besitzer (E22)
                 new WikiLink("Haus des Dorfvorstehers", null, "Haus", null));
         assertThat(harbin.tags()).containsExactly("mysterium");
         assertThat(harbin.issues()).isEmpty();
@@ -160,10 +161,11 @@ class DemoVaultTest {
                 .containsExactly(
                         tuple("Die Aschegilde", "faction"),
                         tuple("Zum Rostigen Kessel", "location"),
-                        tuple("Goblin", "statblock"),
                         tuple("Varek der Graue", null),
                         tuple("Der Verlorene Turm", null));
-        assertThat(taran.frontmatter()).containsEntry("hp", 24);
+        assertThat(taran.frontmatter())
+                .containsEntry("extends", "Goblin")                  // Text, kein Link (E25)
+                .containsEntry("hp", 24);
         assertThat(taran.issues()).isEmpty();
     }
 
@@ -175,7 +177,7 @@ class DemoVaultTest {
         assertThat(wolf.links()).extracting(WikiLink::target)
                 .containsExactly("Aschewald", "Wolf (XMM)");
         assertThat(wolf.tags()).containsExactly("eigenbau");
-        assertThat(wolf.frontmatter()).containsEntry("creature_type", "beast");
+        assertThat(wolf.frontmatter()).containsEntry("type", "beast");
         assertThat(wolf.issues()).isEmpty();
     }
 
@@ -309,7 +311,6 @@ class DemoVaultTest {
         assertThat(schluessel.links())
                 .extracting(WikiLink::target, WikiLink::heading, WikiLink::field)
                 .containsExactly(
-                        tuple("Harbin Oster", null, "owner"),
                         tuple("Alte Mine", null, null),
                         tuple("Haus des Dorfvorstehers", "Arbeitszimmer", null));
         assertThat(schluessel.tags()).containsExactly("hinweis");
@@ -371,10 +372,7 @@ class DemoVaultTest {
 
         assertThat(goettin.category()).isEqualTo("deity");
         assertThat(goettin.links()).extracting(WikiLink::target).containsExactly("Die Aschegilde");
-        assertThat(goettin.issues()).singleElement().satisfies(issue -> {
-            assertThat(issue.severity()).isEqualTo(Severity.WARNING);
-            assertThat(issue.message()).contains("deity");
-        });
+        assertThat(goettin.issues()).isEmpty();                         // deity gehört zur Konvention
     }
 
     @Test

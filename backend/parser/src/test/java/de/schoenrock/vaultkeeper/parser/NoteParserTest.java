@@ -168,13 +168,61 @@ class NoteParserTest {
 
         @Test
         void warntBeiUnbekannterKategorie() {
-            var note = parser.parse("Sonstiges/Göttin der Asche.md", """
+            var note = parser.parse("Sonstiges/Drache.md", """
                     ---
-                    category: deity
+                    category: drache
                     ---
                     """);
 
-            assertThat(note.category()).isEqualTo("deity");
+            assertThat(note.category()).isEqualTo("drache");
+            assertThat(note.issues()).singleElement()
+                    .extracting(ParseIssue::severity).isEqualTo(Severity.WARNING);
+        }
+
+        @ParameterizedTest
+        @CsvSource({
+                "campaign", "session", "pc", "adventure", "chapter", "section",
+                "npc", "location", "faction", "deity",
+                "monster", "item", "reward", "spell", "rule", "hazard", "class", "subclass"})
+        void kenntAlleKategorienDerKonvention(String category) {
+            var note = parser.parse("Test.md", "---\ncategory: " + category + "\n---\n");
+
+            assertThat(note.category()).isEqualTo(category);
+            assertThat(note.issues()).isEmpty();
+        }
+
+        @Test
+        void ordnernotizBrauchtKeineKategorie() {
+            var note = parser.parse("Items/Intangible Treasures/Boon/Boon.md", """
+                    ---
+                    tags: [index]
+                    ---
+                    """);
+
+            assertThat(note.category()).isNull();
+            assertThat(note.issues()).isEmpty();
+        }
+
+        @Test
+        void ordnernotizMitKategorieIstEineNormaleNotiz() {
+            var note = parser.parse("Kampagnen/Lückenfüller/Lückenfüller.md", """
+                    ---
+                    category: kampagne
+                    ---
+                    """);
+
+            assertThat(note.issues()).singleElement()
+                    .extracting(ParseIssue::message).asString().contains("kampagne");
+        }
+
+        @Test
+        void notizImHauptordnerIstKeineOrdnernotiz() {
+            var note = parser.parse("Welt.md", """
+                    ---
+                    tags: [index]
+                    ---
+                    """);
+
             assertThat(note.issues()).singleElement()
                     .extracting(ParseIssue::severity).isEqualTo(Severity.WARNING);
         }
@@ -537,6 +585,47 @@ class NoteParserTest {
                     """);
 
             assertThat(note.links()).isEmpty();
+            assertThat(note.issues()).isEmpty();
+        }
+
+        @Test
+        void extendsIstTextUndKeinLink() {
+            var note = parser.parse("NPCs/Taran Lamoth.md", """
+                    ---
+                    category: npc
+                    extends: Goblin
+                    ---
+                    """);
+
+            assertThat(note.links()).isEmpty();
+            assertThat(note.issues()).isEmpty();
+        }
+
+        @Test
+        void liestDieLinkFelderVonKampagnenUndAbenteuern() {
+            var note = parser.parse("Module/Kapitel 1/1.03 Taverne.md", """
+                    ---
+                    category: section
+                    campaign: "[[Lückenfüller]]"
+                    adventure: "[[Descent into Avernus]]"
+                    chapter: "[[Kapitel 1]]"
+                    up: "[[Kapitel 1]]"
+                    prev: "[[1.02 Tor]]"
+                    next: "[[1.04 Verlies]]"
+                    items: ["[[Kalibrum]]"]
+                    rewards: ["[[Segen des Wahnsinns]]"]
+                    ---
+                    """);
+
+            assertThat(note.links()).extracting(WikiLink::target, WikiLink::field).containsExactly(
+                    tuple("Lückenfüller", "campaign"),
+                    tuple("Descent into Avernus", "adventure"),
+                    tuple("Kapitel 1", "chapter"),
+                    tuple("Kapitel 1", "up"),
+                    tuple("1.02 Tor", "prev"),
+                    tuple("1.04 Verlies", "next"),
+                    tuple("Kalibrum", "items"),
+                    tuple("Segen des Wahnsinns", "rewards"));
             assertThat(note.issues()).isEmpty();
         }
 
