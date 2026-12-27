@@ -38,7 +38,8 @@ class VaultPropertiesTest {
                     assertThat(context).hasSingleBean(VaultProperties.class);
                     VaultProperties properties = context.getBean(VaultProperties.class);
                     assertThat(properties.vaultPath()).isEqualTo(Path.of("irgendwo"));
-                    assertThat(properties.ignoredFolders()).containsExactly("z_compendium");
+                    assertThat(properties.ignoredFolders()).containsExactlyInAnyOrder(
+                            "z_compendium", "z_Templates", "zz_System", "1-DM_Screen", "_archiv", "_to_delete");
                 });
     }
 

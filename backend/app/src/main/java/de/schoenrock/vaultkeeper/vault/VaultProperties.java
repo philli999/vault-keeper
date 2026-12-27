@@ -13,7 +13,9 @@ import java.util.Set;
 @ConfigurationProperties(prefix = "vaultkeeper.vault")
 public record VaultProperties(
         @NotBlank String path,
-        @DefaultValue("z_compendium") Set<String> ignoredFolders,
+        // Kompendium, Vorlagen, Plugin-Daten, Übersichten nur für Obsidian und Aufgeräumtes
+        @DefaultValue({"z_compendium", "z_Templates", "zz_System", "1-DM_Screen", "_archiv", "_to_delete"})
+        Set<String> ignoredFolders,
         @DefaultValue("500ms") Duration debounce) {
 
     public Path vaultPath() {

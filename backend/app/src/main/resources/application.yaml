@@ -22,6 +22,6 @@ vaultkeeper:
     name: Vault Keeper
     version: '@project.version@'
   vault:
-    ignored-folders: z_compendium
+    ignored-folders: z_compendium,z_Templates,zz_System,1-DM_Screen,_archiv,_to_delete
     watch: true
     debounce: 500ms
