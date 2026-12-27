@@ -195,6 +195,32 @@ class MarkdownRendererTest {
     }
 
     @Test
+    void hidesCalloutsThatOnlyObsidianShows() {
+        String markdown = """
+                > [!infobox]
+                > # Taran
+                > | Ort | `= this.location` |
+
+                > [!cards|4]
+                > **[[Dornbach]]**
+
+                Text danach
+                """;
+        assertThat(html(markdown, targets))
+                .doesNotContain("callout")
+                .doesNotContain("this.location")
+                .doesNotContain("Dornbach")
+                .contains("<p>Text danach</p>");
+    }
+
+    @Test
+    void showsOriginalTextAsFoldedCallout() {
+        assertThat(html("> [!original]- Original (englisch)\n> Text", targets))
+                .contains("<details class=\"callout callout-original\">")
+                .contains(">Original (englisch)<");
+    }
+
+    @Test
     void usesTypeAsTitleWhenMissing() {
         assertThat(html("> [!tip]\n> Text", targets)).contains(">Tip<");
     }

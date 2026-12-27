@@ -11,6 +11,7 @@ import org.commonmark.node.Text;
 import org.commonmark.parser.Parser;
 
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -21,8 +22,14 @@ import java.util.regex.Pattern;
 class CalloutVisitor extends AbstractVisitor {
 
     private static final Pattern MARKER =
-            Pattern.compile("^\\[!(?<type>[\\w-]+)](?<fold>[+-]?)\\s*(?<title>.*)$");
+            Pattern.compile("^\\[!(?<type>[\\w-]+)(?:\\|[^]]*)?](?<fold>[+-]?)\\s*(?<title>.*)$");   // [!cards|4]: nach | folgen Optionen des Themes
     private static final Pattern AD_TITLE = Pattern.compile("^title:\\s*(.*)\\R?");
+
+    /**
+     * Callouts, die nur in Obsidian etwas zeigen: Ihre Werte stehen schon in der Frontmatter
+     * und kommen dort über Dataview oder Meta-Bind hinein (E24).
+     */
+    private static final Set<String> OBSIDIAN_ONLY = Set.of("infobox", "cards");
 
     private final Parser parser;
 
@@ -44,6 +51,10 @@ class CalloutVisitor extends AbstractVisitor {
         }
 
         String type = m.group("type").toLowerCase(Locale.ROOT);
+        if (OBSIDIAN_ONLY.contains(type)) {
+            quote.unlink();
+            return;
+        }
         String title = m.group("title").isBlank() ? capitalize(type) : m.group("title").strip();
         Callout.Fold fold = switch (m.group("fold")) {
             case "-" -> Callout.Fold.CLOSED;
