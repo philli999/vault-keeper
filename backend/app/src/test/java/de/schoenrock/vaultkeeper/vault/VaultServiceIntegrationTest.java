@@ -19,7 +19,7 @@ class VaultServiceIntegrationTest {
     void loadsDemoVaultOnStartup() {
         VaultSnapshot snapshot = service.current();
 
-        assertThat(snapshot.notes()).hasSize(27);
+        assertThat(snapshot.notes()).hasSize(28);
         assertThat(snapshot.backlinks().sources("Orte/Dornbach.md")).hasSize(9);
     }
 }

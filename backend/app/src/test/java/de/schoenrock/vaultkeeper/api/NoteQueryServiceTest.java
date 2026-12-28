@@ -6,7 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
+import de.schoenrock.vaultkeeper.parser.Severity;
+
 import java.util.Comparator;
+import java.util.Locale;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -20,7 +23,7 @@ class NoteQueryServiceTest {
 
     @Test
     void listsAllNotesWithoutFilter() {
-        assertThat(service.list(null, null)).hasSize(27);
+        assertThat(service.list(null, null)).hasSize(28);
     }
 
     @Test
@@ -41,9 +44,13 @@ class NoteQueryServiceTest {
 
     @Test
     void listIsSortedByTitle() {
+        // Postgres sortiert nach der Collation der Datenbank, die Leerzeichen und Groß-/Kleinschreibung
+        // im ersten Schritt übergeht: "Die Aschegilde" steht vor "Die Asche von Dornbach".
+        // Javas naturalOrder() vergleicht dagegen Zeichencodes, dort käme das Leerzeichen zuerst.
         assertThat(service.list(null, null))
                 .extracting(NoteSummary::title)
-                .isSortedAccordingTo(Comparator.naturalOrder());
+                .isSortedAccordingTo(Comparator.comparing(
+                        (String title) -> title.replace(" ", "").toLowerCase(Locale.ROOT)));
     }
 
     @Test
@@ -76,12 +83,12 @@ class NoteQueryServiceTest {
     }
 
     @Test
-    void searchFindsDornbachFirst() {
+    void searchFindsBothNotesWithDornbachInTheTitleFirst() {
+        // Beide haben "Dornbach" im Titel (Gewicht A) und damit fast denselben Rang.
         assertThat(service.search("Dornbach"))
-                .isNotEmpty()
-                .first()
                 .extracting(SearchHit::path)
-                .isEqualTo("Orte/Dornbach.md");
+                .elements(0, 1)
+                .containsExactlyInAnyOrder("Orte/Dornbach.md", "Kampagnen/Die Asche von Dornbach.md");
     }
 
     @Test
@@ -93,4 +100,24 @@ class NoteQueryServiceTest {
                 .contains(">Harbin Oster</a>")
                 .doesNotContain("[[");
     }
+
+    @Test
+    void detailEnthaeltDieWarnungenDerNotiz() {
+        NoteDetail kalibrum = service.find("Gegenstände/Kalibrum.md").orElseThrow();
+
+        assertThat(kalibrum.issues())
+                .singleElement()
+                .satisfies(issue -> {
+                    assertThat(issue.path()).isEqualTo("Gegenstände/Kalibrum.md");
+                    assertThat(issue.title()).isEqualTo("Kalibrum");
+                    assertThat(issue.severity()).isEqualTo(Severity.WARNING);
+                    assertThat(issue.message()).contains("kind");
+                });
+    }
+
+    @Test
+    void detailOhneWarnungenHatLeereListe() {
+        assertThat(service.find("Orte/Dornbach.md").orElseThrow().issues()).isEmpty();
+    }
+
 }

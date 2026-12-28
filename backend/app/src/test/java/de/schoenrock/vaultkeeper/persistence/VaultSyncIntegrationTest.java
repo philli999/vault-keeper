@@ -29,7 +29,7 @@ class VaultSyncIntegrationTest {
 
     @Test
     void databaseContainsAllNotes() {
-        assertThat(notes.count()).isEqualTo(27);
+        assertThat(notes.count()).isEqualTo(28);
     }
 
     @Test

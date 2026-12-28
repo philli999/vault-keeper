@@ -7,6 +7,7 @@ import de.schoenrock.vaultkeeper.parser.ParsedNote;
 import de.schoenrock.vaultkeeper.parser.Severity;
 
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -49,4 +50,31 @@ public record VaultSnapshot(
     public long warnings() {
         return count(Severity.WARNING);
     }
+
+    /**
+     * Alle Fehler und Warnungen für die API: Fehler zuerst, dann nach Pfad.
+     * Warnungen des Resolvers (doppelte Namen) gehören zu keiner einzelnen Notiz und stehen am Ende.
+     */
+    public List<IssueView> issueViews() {
+        Stream<IssueView> fromNotes = notes.stream()
+                .flatMap(note -> note.issues().stream()
+                        .map(issue -> new IssueView(note.path(), note.title(), issue.severity(), issue.message())));
+
+        Stream<IssueView> fromResolver = resolver.issues().stream()
+                .map(issue -> new IssueView(null, null, issue.severity(), issue.message()));
+
+        return Stream.concat(fromNotes, fromResolver)
+                .sorted(BY_SEVERITY_THEN_PATH)
+                .toList();
+    }
+
+    public List<IssueView> issueViews(String path) {
+        return issueViews().stream()
+                .filter(issue -> path.equals(issue.path()))
+                .toList();
+    }
+
+    private static final Comparator<IssueView> BY_SEVERITY_THEN_PATH =
+            Comparator.comparing(IssueView::severity).reversed()
+                    .thenComparing(IssueView::path, Comparator.nullsLast(Comparator.naturalOrder()));
 }
