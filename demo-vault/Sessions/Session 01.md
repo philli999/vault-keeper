@@ -1,5 +1,6 @@
 ---
 category: session
+campaign: "[[Die Asche von Dornbach]]"
 number: 1
 played_on: 2026-10-24
 npcs: ["[[Mira Eisenhand]]", "[[Der Graue]]"]

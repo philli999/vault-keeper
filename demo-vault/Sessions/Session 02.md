@@ -1,5 +1,6 @@
 ---
 category: session
+campaign: "[[Die Asche von Dornbach]]"
 number: 2
 played_on: 2026-10-31
 npcs: ["[[Elsa Brandt]]", "[[Harbin Oster]]", "[[Dimly Eisenhand]]"]
