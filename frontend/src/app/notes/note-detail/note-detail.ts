@@ -16,9 +16,10 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { VaultEvents } from '../../shared/vault-events';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { IssueLine } from '../../issues/issue-line/issue-line';
 
 @Component({
-  imports: [MatProgressBarModule, MatChipsModule, MatListModule, MatCardModule, RouterLink, StatBlock],
+  imports: [MatProgressBarModule, MatChipsModule, MatListModule, MatCardModule, RouterLink, StatBlock, IssueLine],
   selector: 'app-note-detail',
   styleUrl: './note-detail.scss',
   templateUrl: './note-detail.html',
@@ -40,12 +41,15 @@ export class NoteDetail {
 
   private sanitizer = inject(DomSanitizer);
 
-/** Das Backend escaped HTML und prüft URLs selbst; Angulars Sanitizer würde sonst die IDs der Überschriften entfernen. */
-protected html = computed(() =>
-  this.note.hasValue() ? this.sanitizer.bypassSecurityTrustHtml(this.note.value().html) : '');
+  /** Das Backend escaped HTML und prüft URLs selbst; Angulars Sanitizer würde sonst die IDs der Überschriften entfernen. */
+  protected html = computed(() =>
+    this.note.hasValue() ? this.sanitizer.bypassSecurityTrustHtml(this.note.value().html) : '');
 
   notFound = computed(() =>
     (this.note.error() as HttpErrorResponse | undefined)?.status === 404);
+
+  protected hasErrors = computed(() =>
+  (this.note.value()?.issues ?? []).some(i => i.severity === 'ERROR'));
 
   fields = computed(() => {
     if (!this.note.hasValue()) {

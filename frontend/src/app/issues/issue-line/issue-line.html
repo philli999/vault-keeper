@@ -1,0 +1,5 @@
+<mat-icon>{{ icon() }}</mat-icon>
+@if (showTitle() && issue().path; as path) {
+  <a [routerLink]="noteUrl(path)">{{ issue().title }}</a>
+}
+<span class="message">{{ issue().message }}</span>

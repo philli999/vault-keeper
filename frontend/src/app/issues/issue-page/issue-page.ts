@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -8,6 +7,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { IssueStore } from '../issue-store';
 import { Issue } from '../issue.model';
 import { noteUrl } from '../../notes/note-path-matcher';
+import { IssueLine } from '../issue-line/issue-line';
 
 export type SeverityFilter = 'all' | 'ERROR' | 'WARNING';
 
@@ -20,7 +20,7 @@ export interface IssueGroup {
 export const WHOLE_VAULT = 'Ganzer Vault';
 
 @Component({
-  imports: [RouterLink, MatButtonToggleModule, MatFormFieldModule, MatInputModule, MatIconModule, MatProgressBarModule],
+  imports: [MatIconModule, MatButtonToggleModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, IssueLine],
   selector: 'app-issue-page',
   styleUrl: './issue-page.scss',
   templateUrl: './issue-page.html',

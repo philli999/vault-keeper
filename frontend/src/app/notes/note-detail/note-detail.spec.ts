@@ -7,6 +7,7 @@ import { NoteDetail as NoteDetailDto } from '../note.model';
 import { Subject } from 'rxjs';
 import { VaultChange, VaultEvents } from '../../shared/vault-events';
 import { signal } from '@angular/core';
+import { Issue } from '../../issues/issue.model';
 
 const URL = '/api/notes/NPCs/Elsa%20Brandt.md';
 
@@ -20,7 +21,8 @@ const elsa: NoteDetailDto = {
   links: [],
   backlinks: [{ path: 'NPCs/Harbin Oster.md', title: 'Harbin Oster' }],
   embeds: [],
-  toc: []
+  toc: [],
+  issues: []
 };
 
 describe('NoteDetail', () => {
@@ -112,11 +114,13 @@ describe('NoteDetail', () => {
   });
 
   it('zeigt keine Felder, die nur Obsidian braucht, und keine verschachtelten Werte', async () => {
-    const el = await respond({ ...elsa, frontmatter: {
-      category: 'npc', extends: 'Spion', statblock: true, name: 'Elsa Brandt',
-      cssclasses: ['json5e-note'], items: [],
-      cards: [{ image: '[[Dornbach.png]]', title: 'Dorf', link: '[[Dornbach]]' }],
-    } });
+    const el = await respond({
+      ...elsa, frontmatter: {
+        category: 'npc', extends: 'Spion', statblock: true, name: 'Elsa Brandt',
+        cssclasses: ['json5e-note'], items: [],
+        cards: [{ image: '[[Dornbach.png]]', title: 'Dorf', link: '[[Dornbach]]' }],
+      }
+    });
     const fields = el.querySelector('dl')?.textContent ?? '';
 
     expect(fields).toContain('Werte von');
@@ -134,19 +138,67 @@ describe('NoteDetail', () => {
   });
 
   it('springt beim Klick im Inhaltsverzeichnis zur Überschrift', async () => {
-  const scroll = vi.fn();
-  Element.prototype.scrollIntoView = scroll;
-  const el = await respond({
-    ...elsa,
-    html: '<h2 id="geschichte">Geschichte</h2><h2 id="wachen">Wachen</h2>',
-    toc: [
-      { level: 2, text: 'Geschichte', id: 'geschichte' },
-      { level: 2, text: 'Wachen', id: 'wachen' },
-    ],
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const el = await respond({
+      ...elsa,
+      html: '<h2 id="geschichte">Geschichte</h2><h2 id="wachen">Wachen</h2>',
+      toc: [
+        { level: 2, text: 'Geschichte', id: 'geschichte' },
+        { level: 2, text: 'Wachen', id: 'wachen' },
+      ],
+    });
+
+    (el.querySelectorAll<HTMLButtonElement>('.toc button')[1]).click();
+
+    expect(scroll).toHaveBeenCalled();
   });
 
-  (el.querySelectorAll<HTMLButtonElement>('.toc button')[1]).click();
+  describe('Warnungen', () => {
+    const fehltKind: Issue = {
+      path: 'NPCs/Elsa Brandt.md', title: 'Elsa Brandt', severity: 'WARNING',
+      message: 'Pflichtfeld kind fehlt (location)',
+    };
+    const kaputt: Issue = {
+      path: 'NPCs/Elsa Brandt.md', title: 'Elsa Brandt', severity: 'ERROR',
+      message: 'YAML ungültig in Zeile 3',
+    };
 
-  expect(scroll).toHaveBeenCalled();
-});
+    it('zeigt keinen Kasten ohne Warnungen', async () => {
+      const el = await respond(elsa);
+
+      expect(el.querySelector('.note-issues')).toBeNull();
+    });
+
+    it('zeigt die Meldung einer Warnung im Kasten über dem Text', async () => {
+      const el = await respond({ ...elsa, issues: [fehltKind] });
+
+      const box = el.querySelector('.note-issues');
+      expect(box?.textContent).toContain('Pflichtfeld kind fehlt (location)');
+      expect(box?.classList).not.toContain('has-errors');
+      expect(box?.nextElementSibling?.classList).toContain('note-body');
+    });
+
+    it('zeigt jede Warnung als eigene Zeile, ohne Link auf die eigene Notiz', async () => {
+      const el = await respond({ ...elsa, issues: [kaputt, fehltKind] });
+
+      expect(el.querySelectorAll('.note-issues app-issue-line')).toHaveLength(2);
+      const links = [...el.querySelectorAll<HTMLAnchorElement>('.note-issues a')].map(a => a.getAttribute('href'));
+      expect(links).toEqual(['/issues']);
+    });
+
+    it('färbt den Kasten als Fehler, sobald ein Fehler dabei ist', async () => {
+      const el = await respond({ ...elsa, issues: [kaputt, fehltKind] });
+
+      expect(el.querySelector('.note-issues')?.classList).toContain('has-errors');
+    });
+
+    it('stürzt nicht ab, wenn eine alte Antwort noch kein Feld issues hat', async () => {
+      const { issues, ...ohneIssues } = elsa;
+      const el = await respond(ohneIssues as NoteDetailDto);
+
+      expect(el.querySelector('h1')?.textContent).toContain('Elsa Brandt');
+      expect(el.querySelector('.note-issues')).toBeNull();
+    });
+  });
 });

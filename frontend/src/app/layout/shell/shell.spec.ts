@@ -7,10 +7,13 @@ import { provideRouter } from '@angular/router';
 import { NEVER, Subject } from 'rxjs';
 import { VaultEvents, VaultChange } from '../../shared/vault-events';
 import { StompConnection } from '../../shared/stomp-connections';
+import { IssueStore } from '../../issues/issue-store';
 
 describe('Shell', () => {
   let httpMock: HttpTestingController;
   const connected = signal(true);
+  const issueErrors = signal(0);
+  const issueWarnings = signal(0);
 
 
   beforeEach(async () => {
@@ -18,10 +21,13 @@ describe('Shell', () => {
       imports: [Shell],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
       { provide: VaultEvents, useValue: { changes$: new Subject<VaultChange>(), connected } }, 
-      { provide: StompConnection, useValue: { connected: signal(false), watch: () => NEVER, reconnect: async () => { } } },],
+      { provide: StompConnection, useValue: { connected: signal(false), watch: () => NEVER, reconnect: async () => { } } },
+      { provide: IssueStore, useValue: { errors: issueErrors, warnings: issueWarnings } },],
     }).compileComponents();
     httpMock = TestBed.inject(HttpTestingController);
     connected.set(true);
+    issueErrors.set(0);
+    issueWarnings.set(0);
   });
 
   afterEach(() => httpMock.verify());
@@ -71,5 +77,25 @@ describe('Shell', () => {
     expect(icon.textContent).toContain('sync_problem');
     expect(icon.classList).toContain('offline');
   });
-});
 
+  it('zeigt die Zahl der Warnungen am Knopf', async () => {
+    issueErrors.set(1);
+    issueWarnings.set(2);
+    const fixture = TestBed.createComponent(Shell);
+    httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
+    httpMock.expectOne('/api/info').flush({ name: 'Test', version: '1' });
+    await fixture.whenStable();
+
+    const badge = fixture.nativeElement.querySelector('a[href="/issues"] .mat-badge-content');
+    expect(badge.textContent.trim()).toBe('3');
+  });
+
+  it('versteckt die Zahl, wenn der Vault sauber ist', async () => {
+    const fixture = TestBed.createComponent(Shell);
+    httpMock.expectOne('/actuator/health').flush({ status: 'UP' });
+    httpMock.expectOne('/api/info').flush({ name: 'Test', version: '1' });
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('a[href="/issues"]').classList).toContain('mat-badge-hidden');
+  });
+});

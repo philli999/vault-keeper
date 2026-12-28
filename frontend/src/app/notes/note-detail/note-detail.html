@@ -18,6 +18,14 @@
 </header>
 <div class="detail">
   <div class="main-column">
+    @if (n.issues?.length) {
+    <div class="note-issues" [class.has-errors]="hasErrors()" role="status">
+      @for (i of n.issues; track $index) {
+      <app-issue-line [issue]="i" [showTitle]="false" />
+      }
+      <a routerLink="/issues" class="all-issues">Alle Warnungen im Vault</a>
+    </div>
+    }
     <article class="note-body" [innerHTML]="html()" (click)="onBodyClick($event)"></article>
 
     @if (n.backlinks.length) {

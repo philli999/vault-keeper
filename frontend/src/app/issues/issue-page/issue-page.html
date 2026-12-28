@@ -26,13 +26,7 @@
       <h2>{{ group.name }} <span class="count">{{ group.issues.length }}</span></h2>
       <ul>
         @for (issue of group.issues; track $index) {
-          <li [class]="issue.severity.toLowerCase()">
-            <mat-icon>{{ issue.severity === 'ERROR' ? 'error' : 'warning' }}</mat-icon>
-            @if (issue.path) {
-              <a [routerLink]="noteUrl(issue.path)">{{ issue.title }}</a>
-            }
-            <span class="message">{{ issue.message }}</span>
-          </li>
+          <li><app-issue-line [issue]="issue"></app-issue-line></li>
         }
       </ul>
     </section>

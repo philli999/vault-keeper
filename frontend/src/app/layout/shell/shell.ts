@@ -30,7 +30,7 @@ export class Shell {
   protected connected = inject(VaultEvents).connected;
   private auth = inject(Auth);
   private router = inject(Router);
-  private store = inject(IssueStore);
+  protected store = inject(IssueStore);
 
 
   protected categoryGroups = CATEGORY_GROUPS;
