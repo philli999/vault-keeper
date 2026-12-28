@@ -8,6 +8,12 @@
   <span class="spacer"></span>
   <app-search-field />
 
+  <a mat-icon-button routerLink="/issues" matTooltip="Warnungen"
+   [matBadge]="store.errors() + store.warnings()" [matBadgeHidden]="store.errors() + store.warnings() === 0"
+   [matBadgeColor]="store.errors() ? 'warn' : 'accent'">
+  <mat-icon>report</mat-icon>
+</a>
+
   <mat-icon class="live-status" [class.offline]="!connected()"
     [matTooltip]="connected() ? 'Live-Updates aktiv' : 'Keine Verbindung zum Server'"
     [attr.aria-label]="connected() ? 'Live-Updates aktiv' : 'Keine Verbindung zum Server'">

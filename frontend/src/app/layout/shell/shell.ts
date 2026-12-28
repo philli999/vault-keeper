@@ -7,6 +7,7 @@ import { MatListModule } from '@angular/material/list';
 import { MatToolbarModule } from '@angular/material/toolbar'
 import { MatSidenavModule } from '@angular/material/sidenav'
 import { MatTooltipModule } from '@angular/material/tooltip'
+import { MatBadgeModule } from '@angular/material/badge'
 import { RouterOutlet, RouterLink, Router } from '@angular/router';
 import { map, catchError, of } from 'rxjs';
 import { AppInfo } from '../../info/app-info';
@@ -15,9 +16,10 @@ import { SearchField } from '../../search/search-field/search-field';
 import { VaultEvents } from '../../shared/vault-events';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { Auth } from '../../shared/auth';
+import { IssueStore } from '../../issues/issue-store';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, MatToolbarModule, MatSidenavModule,
+  imports: [RouterOutlet, RouterLink, MatBadgeModule, MatToolbarModule, MatSidenavModule,
     MatListModule, MatIconModule, MatButtonModule, MatTooltipModule, SearchField],
   selector: 'app-shell',
   styleUrl: './shell.scss',
@@ -28,6 +30,8 @@ export class Shell {
   protected connected = inject(VaultEvents).connected;
   private auth = inject(Auth);
   private router = inject(Router);
+  private store = inject(IssueStore);
+
 
   protected categoryGroups = CATEGORY_GROUPS;
 
