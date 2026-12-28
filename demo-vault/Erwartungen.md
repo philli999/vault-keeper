@@ -13,13 +13,14 @@ Für jede Notiz steht hier, was der Parser herauslesen soll. In Modul 2 wird jed
 - **Tags** fassen Frontmatter und Text zusammen, ohne `#`.
 - **Kategorie** übernimmt den Wert aus `category`, auch einen unbekannten. Sie ist leer, wenn `category` fehlt oder die Frontmatter ungültig ist.
 - Der Ordner `z_compendium` wird nicht eingelesen und taucht in der Tabelle nicht auf. Links auf Notizen darin sind unaufgelöst.
-- **Fehler / Warnungen:** Fehler bei ungültigem YAML. Warnungen bei fehlender `category` trotz Frontmatter, unbekannter Kategorie und einem Link-Feld, das keinen Link enthält. Kampfwerte (`ac`, `hp`, `cr`) stehen nicht in dieser Tabelle, sie werden in Modul 2 eigens getestet.
+- **Fehler / Warnungen:** Fehler bei ungültigem YAML. Warnungen bei fehlender `category` trotz Frontmatter, unbekannter Kategorie, einem Link-Feld, das keinen Link enthält, einem fehlenden Pflichtfeld der Kategorie und einem `name`, der bei `statblock: true` nicht zur Notiz passt. Kampfwerte (`ac`, `hp`, `cr`) stehen nicht in dieser Tabelle, sie werden in Modul 2 eigens getestet.
 - `–` heißt: nichts.
 
 ## Tabelle
 
 | Datei | Kategorie | Ausgehende Links | Tags | Fehler / Warnungen |
 | --- | --- | --- | --- | --- |
+| `Kampagnen/Die Asche von Dornbach.md` | campaign | – | – | – |
 | `NPCs/Dimly Eisenhand.md` | npc | Kalibrum, Aschewald | händler | Warnung: `location` ist kein Link |
 | `NPCs/Elsa Brandt.md` | npc | Die Stadtwache (faction), Dornbach (location), Harbin Oster | – | – |
 | `NPCs/Harbin Oster.md` | npc | Schlüssel zur Mine (items), Haus des Dorfvorstehers | mysterium | – |
@@ -36,11 +37,11 @@ Für jede Notiz steht hier, was der Parser herauslesen soll. In Modul 2 wird jed
 | `Orte/Zum Rostigen Kessel.md` | location | Dornbach (parent), Dornbach, Mira Eisenhand, Taran Lamoth | sicherer-ort | – |
 | `Fraktionen/Die Aschegilde.md` | faction | Varek der Graue (leader), Der Verlorene Turm (headquarters) → unaufgelöst, Dornbach, Alte Mine, Varek der Graue, Taran Lamoth | akt-1 | – |
 | `Fraktionen/Die Stadtwache.md` | faction | Elsa Brandt (leader), Dornbach (headquarters), Harbin Oster | – | – |
-| `Gegenstände/Kalibrum.md` | item | Aschewald, Dimly Eisenhand | artefakt, legende | – |
+| `Gegenstände/Kalibrum.md` | item | Aschewald, Dimly Eisenhand | artefakt, legende | Warnung: Pflichtfeld `kind` fehlt |
 | `Gegenstände/Schlüssel zur Mine.md` | item | Alte Mine, Haus des Dorfvorstehers#Arbeitszimmer | hinweis | – |
-| `Sessions/Session 01.md` | session | Mira Eisenhand (npcs), Der Graue (npcs) → Varek der Graue, Zum Rostigen Kessel (locations), Dornbach#Geschichte | hinweis | – |
-| `Sessions/Session 02.md` | session | Elsa Brandt (npcs), Harbin Oster (npcs), Dimly Eisenhand (npcs), Haus des Dorfvorstehers (locations), Dornbach (locations), Hauptfrau Brandt → Elsa Brandt, Harbin Oster, Schlüssel zur Mine, Kalibrum | hinweis | – |
-| `Sessions/Session 03.md` | session | Taran Lamoth (npcs), Mira Kuhnis (npcs), Aschewald (locations), Alte Mine (locations), Taran Lamoth, Aschewald, Alte Mine, Die Aschegilde#Ziele, Mira Kuhnis | hinweis, akt-1 | – |
+| `Sessions/Session 01.md` | session | Die Asche von Dornbach (campaign), Mira Eisenhand (npcs), Der Graue (npcs) → Varek der Graue, Zum Rostigen Kessel (locations), Dornbach#Geschichte | hinweis | – |
+| `Sessions/Session 02.md` | session | Die Asche von Dornbach (campaign), Elsa Brandt (npcs), Harbin Oster (npcs), Dimly Eisenhand (npcs), Haus des Dorfvorstehers (locations), Dornbach (locations), Hauptfrau Brandt → Elsa Brandt, Harbin Oster, Schlüssel zur Mine, Kalibrum | hinweis | – |
+| `Sessions/Session 03.md` | session | Die Asche von Dornbach (campaign), Taran Lamoth (npcs), Mira Kuhnis (npcs), Aschewald (locations), Alte Mine (locations), Taran Lamoth, Aschewald, Alte Mine, Die Aschegilde#Ziele, Mira Kuhnis | hinweis, akt-1 | – |
 | `Sonstiges/Gerüchte.md` | – | Aschewald, Zum Rostigen Kessel, Varek der Graue | – | – |
 | `Sonstiges/Göttin der Asche.md` | deity | Die Aschegilde | – | – |
 | `Sonstiges/Kaputt.md` | – | – | – | Fehler: YAML ungültig |

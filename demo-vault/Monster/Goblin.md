@@ -1,5 +1,7 @@
 ---
 category: monster
+statblock: true
+name: Goblin
 type: humanoid
 size: small
 ac: 15

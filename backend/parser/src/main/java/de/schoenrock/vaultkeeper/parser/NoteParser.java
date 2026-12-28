@@ -26,6 +26,18 @@ public class NoteParser {
             "monster", "item", "reward", "spell", "rule", "hazard",       // Kompendium
             "class", "subclass");
 
+    private static final List<String> KIND = List.of("kind");
+
+    private static final Map<String, List<String>> REQUIRED_FIELDS = Map.of(
+            "session", List.of("campaign", "played_on"),
+            "pc", List.of("campaign", "player"),
+            "chapter", List.of("adventure"),
+            "section", List.of("adventure", "chapter"),
+            "location", KIND,
+            "item", KIND,
+            "reward", KIND,
+            "spell", List.of("level", "school"));
+
     /**
      * Byte Order Mark, den manche Windows-Editoren an den Dateianfang schreiben.
      */
@@ -86,6 +98,10 @@ public class NoteParser {
         YamlResult yaml = readYaml(split.frontmatter(), issues);
         boolean checkCategory = split.hasFrontmatter() && yaml.valid() && !isFolderNote(path, yaml.fields());
         String category = categoryFrom(yaml.fields(), checkCategory, issues);
+        if (checkCategory) {
+            checkRequiredFields(category, yaml.fields(), issues);
+            checkStatblock(title, yaml.fields(), issues);
+        }
         List<WikiLink> links = new ArrayList<>(frontmatterLinks(yaml.fields(), issues));
         CodeExtract code = separateCodeFromText(split.body());
 
@@ -418,6 +434,74 @@ public class NoteParser {
             }
             case List<?> list -> list.stream().map(NoteParser::normalize).toList();
             case null, default -> value;
+        };
+    }
+
+    /**
+     * Meldet jedes Pflichtfeld der Kategorie, das fehlt oder leer ist.
+     * Kategorien ohne Eintrag in REQUIRED_FIELDS haben keine Pflichtfelder.
+     */
+    private static void checkRequiredFields(String category, Map<String, Object> fields, List<ParseIssue> issues) {
+        if (category == null) {
+            return;                                    // dazu gibt es schon die Warnung aus categoryFrom
+        }
+        for (String field : REQUIRED_FIELDS.getOrDefault(category, List.of())) {
+            if (isMissing(fields.get(field))) {
+                issues.add(new ParseIssue(Severity.WARNING,
+                        "Pflichtfeld " + field + " fehlt (" + category + ")"));
+            }
+        }
+    }
+
+    /**
+     * Fehlend sind null, Text aus Leerzeichen und leere Listen. 0 und false sind gesetzte Werte.
+     */
+    private static boolean isMissing(Object value) {
+        return switch (value) {
+            case null -> true;
+            case String s -> s.isBlank();
+            case List<?> list -> list.isEmpty();
+            default -> false;
+        };
+    }
+
+    /**
+     * Fantasy Statblocks legt eine Notiz mit statblock: true unter ihrem name ab. Passt name
+     * nicht zur Notiz, finden der Codeblock und extends sie nicht (E16, E25).
+     */
+    private static void checkStatblock(String title, Map<String, Object> fields, List<ParseIssue> issues) {
+        if (!Boolean.TRUE.equals(fields.get("statblock"))) {
+            return;                                   // auch statblock: "[[Goblin]]" aus alten Notizen
+        }
+
+        String name = fields.get("name") == null ? "" : String.valueOf(fields.get("name")).strip();
+        if (name.isEmpty()) {
+            issues.add(new ParseIssue(Severity.WARNING, "statblock: true, aber name fehlt"));
+            return;
+        }
+
+        Set<String> allowed = new HashSet<>();
+        allowed.add(normalizeName(title));
+        for (Object alias : asList(fields.get("aliases"))) {
+            allowed.add(normalizeName(String.valueOf(alias)));
+        }
+
+        if (!allowed.contains(normalizeName(name))) {
+            issues.add(new ParseIssue(Severity.WARNING,
+                    "name " + name + " passt nicht zur Notiz " + title));
+        }
+    }
+
+    private static String normalizeName(String s) {
+        return s.strip().toLowerCase(Locale.ROOT);    // wie LinkResolver.key()
+    }
+
+    /** aliases kann fehlen, ein einzelner Wert oder eine Liste sein. */
+    private static List<?> asList(Object value) {
+        return switch (value) {
+            case null -> List.of();
+            case List<?> list -> list;
+            default -> List.of(value);
         };
     }
 

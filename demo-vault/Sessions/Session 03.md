@@ -1,5 +1,6 @@
 ---
 category: session
+campaign: "[[Die Asche von Dornbach]]"
 number: 3
 played_on: 2026-11-07
 npcs: ["[[Taran Lamoth]]", "[[Mira Kuhnis]]"]

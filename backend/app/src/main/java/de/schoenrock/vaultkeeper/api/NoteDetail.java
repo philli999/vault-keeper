@@ -1,6 +1,7 @@
 package de.schoenrock.vaultkeeper.api;
 
 import de.schoenrock.vaultkeeper.markdown.TocEntry;
+import de.schoenrock.vaultkeeper.vault.IssueView;
 
 import java.util.List;
 import java.util.Map;
@@ -16,5 +17,6 @@ public record NoteDetail(
         List<LinkView> links,
         List<NoteRef> backlinks,
         List<String> embeds,
-        List<TocEntry> toc) {
+        List<TocEntry> toc,
+        List<IssueView> issues) {
 }

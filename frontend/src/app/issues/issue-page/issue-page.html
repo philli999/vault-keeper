@@ -1,0 +1,36 @@
+<h1>Warnungen</h1>
+
+<div class="filters">
+  <mat-button-toggle-group [value]="severity()" (change)="severity.set($event.value)" aria-label="Schwere">
+    <mat-button-toggle value="all">Alle ({{ store.total() }})</mat-button-toggle>
+    <mat-button-toggle value="ERROR">Fehler ({{ store.errors() }})</mat-button-toggle>
+    <mat-button-toggle value="WARNING">Warnungen ({{ store.warnings() }})</mat-button-toggle>
+  </mat-button-toggle-group>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Pfad oder Meldung</mat-label>
+    <input matInput [value]="query()" (input)="query.set($any($event.target).value)" />
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+</div>
+
+@if (store.issues.isLoading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (store.issues.error()) {
+  <p class="error">Die Warnungen konnten nicht geladen werden.</p>
+} @else {
+  @for (group of groups(); track group.name) {
+    <section>
+      <h2>{{ group.name }} <span class="count">{{ group.issues.length }}</span></h2>
+      <ul>
+        @for (issue of group.issues; track $index) {
+          <li><app-issue-line [issue]="issue"></app-issue-line></li>
+        }
+      </ul>
+    </section>
+  } @empty {
+    <p>{{ store.total() === 0 ? 'Keine Warnungen – der Vault ist sauber.' : 'Keine Treffer für diesen Filter.' }}</p>
+  }
+}

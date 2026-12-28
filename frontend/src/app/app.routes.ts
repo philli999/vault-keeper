@@ -37,6 +37,10 @@ export const routes: Routes = [
         loadComponent: () => import('./graph/graph-page/graph-page').then(m => m.GraphPage)
       },
       {
+        path: 'issues', title: 'Warnungen',
+        loadComponent: () => import('./issues/issue-page/issue-page').then(m => m.IssuePage)
+      },
+      {
         path: '**', title: 'Nicht gefunden',
         loadComponent: () => import('./shared/not-found/not-found').then(m => m.NotFound)
       },

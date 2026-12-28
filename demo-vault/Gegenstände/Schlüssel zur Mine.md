@@ -1,5 +1,6 @@
 ---
 category: item
+kind: gear
 tags: [hinweis]
 ---
 # Schlüssel zur Mine

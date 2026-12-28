@@ -49,7 +49,7 @@ class GraphServiceTest {
 
     @Test
     void jedeNotizIstEinKnoten() {
-        assertThat(graph.nodes()).hasSize(27);
+        assertThat(graph.nodes()).hasSize(28);
     }
 
     @Test

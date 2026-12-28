@@ -1,3 +1,5 @@
+import { Issue } from "../issues/issue.model";
+
 export interface NoteSummary {
   path: string;
   title: string;
@@ -28,6 +30,7 @@ export interface NoteDetail {
   backlinks: NoteRef[];
   embeds: string[];
   toc: TocEntry[];
+  issues: Issue[];
 }
 
 export interface SearchHit {

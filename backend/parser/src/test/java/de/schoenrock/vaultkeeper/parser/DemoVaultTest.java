@@ -29,7 +29,7 @@ class DemoVaultTest {
 
     @Test
     void liestAlleNotizenAusserhalbDesKompendiums() {
-        assertThat(notes).hasSize(27);
+        assertThat(notes).hasSize(28);
         assertThat(notes).extracting(ParsedNote::path)
                 .noneMatch(path -> path.startsWith("z_compendium/"));
     }
@@ -56,6 +56,7 @@ class DemoVaultTest {
         assertThat(session.category()).isEqualTo("session");
         assertThat(session.links()) .extracting(WikiLink::target, WikiLink::field)
                 .containsExactly(
+                        tuple("Die Asche von Dornbach", "campaign"),
                         tuple("Mira Eisenhand","npcs"),
                         tuple("Der Graue", "npcs"),           // so liefert es der Parser, aufgelöst wird in loestDiePfeileAusDenErwartungenAuf
                         tuple("Zum Rostigen Kessel", "locations"),
@@ -84,6 +85,24 @@ class DemoVaultTest {
         assertThat(kaputt.issues()).extracting(ParseIssue::severity, ParseIssue::message)
                 .containsExactly(
                         tuple(Severity.ERROR,"YAML ungültig in Zeile 3"));
+    }
+
+    @Test
+    void dieAscheVonDornbach() {
+        var kampagne = note("Kampagnen/Die Asche von Dornbach.md");
+
+        assertThat(kampagne.category()).isEqualTo("campaign");
+        assertThat(kampagne.frontmatter()).containsEntry("status", "active");
+        assertThat(kampagne.links()).isEmpty();
+        assertThat(kampagne.issues()).isEmpty();
+    }
+
+    @Test
+    void sessionsGehoerenZurKampagne() {
+        var kampagne = new BacklinkIndex(notes, resolver).sources("Kampagnen/Die Asche von Dornbach.md");
+
+        assertThat(kampagne).containsExactly(
+                "Sessions/Session 01.md", "Sessions/Session 02.md", "Sessions/Session 03.md");
     }
 
     @Test
@@ -189,6 +208,8 @@ class DemoVaultTest {
         assertThat(goblin.links()).isEmpty();
         assertThat(goblin.tags()).isEmpty();
         assertThat(goblin.frontmatter())
+                .containsEntry("statblock", true)
+                .containsEntry("name", "Goblin")              // passt zum Dateinamen, also keine Warnung
                 .containsEntry("ac", 15)
                 .containsEntry("hp", 7)
                 .containsEntry("cr", "1/4");
@@ -301,7 +322,11 @@ class DemoVaultTest {
         assertThat(schwert.links()).extracting(WikiLink::target)
                 .containsExactly("Aschewald", "Dimly Eisenhand");
         assertThat(schwert.tags()).containsExactly("artefakt", "legende");
-        assertThat(schwert.issues()).isEmpty();
+        // bewusst ohne kind, damit der Demo-Vault eine Warnung zu Pflichtfeldern hat
+        assertThat(schwert.issues()).singleElement().satisfies(issue -> {
+            assertThat(issue.severity()).isEqualTo(Severity.WARNING);
+            assertThat(issue.message()).contains("kind");
+        });
     }
 
     @Test
@@ -323,6 +348,7 @@ class DemoVaultTest {
 
         assertThat(session.links()).extracting(WikiLink::target, WikiLink::field)
                 .containsExactly(
+                        tuple("Die Asche von Dornbach", "campaign"),
                         tuple("Elsa Brandt", "npcs"),
                         tuple("Harbin Oster", "npcs"),
                         tuple("Dimly Eisenhand", "npcs"),
@@ -343,6 +369,7 @@ class DemoVaultTest {
         assertThat(session.links())
                 .extracting(WikiLink::target, WikiLink::heading, WikiLink::field)
                 .containsExactly(
+                        tuple("Die Asche von Dornbach", null, "campaign"),
                         tuple("Taran Lamoth", null, "npcs"),
                         tuple("Mira Kuhnis", null, "npcs"),
                         tuple("Aschewald", null, "locations"),

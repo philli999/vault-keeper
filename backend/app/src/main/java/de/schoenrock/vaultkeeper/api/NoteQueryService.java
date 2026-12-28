@@ -74,7 +74,8 @@ public class NoteQueryService {
                 note.getPath(), note.getTitle(), note.getCategory(),
                 note.getFrontmatter(), new LinkedHashSet<>(note.getTags()),
                 rendered.html(),
-                linkViews, backlinks, List.copyOf(embedded), rendered.toc());
+                linkViews, backlinks, List.copyOf(embedded), rendered.toc(),
+                vault.snapshot().map(s -> s.issueViews(note.getPath())).orElse(List.of()));
     }
 
     public List<SearchHit> search(String q) {

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
 import java.util.Map;
@@ -188,7 +189,8 @@ class NoteParserTest {
             var note = parser.parse("Test.md", "---\ncategory: " + category + "\n---\n");
 
             assertThat(note.category()).isEqualTo(category);
-            assertThat(note.issues()).isEmpty();
+            assertThat(note.issues()).extracting(ParseIssue::message)   // Pflichtfelder prüft die Klasse Pflichtfelder
+                    .noneMatch(message -> message.startsWith("Unbekannte Kategorie"));
         }
 
         @Test
@@ -539,6 +541,7 @@ class NoteParserTest {
             var note = parser.parse("Test.md", """
                     ---
                     category: location
+                    kind: village
                     parent: "![[Karte.png]]"
                     ---
                     """);
@@ -822,6 +825,128 @@ class NoteParserTest {
                     """);
 
             assertThat(note.tags()).containsExactly("zweiter", "erster");
+        }
+    }
+
+    @Nested
+    class Pflichtfelder {
+
+        @Test
+        void sessionMitAllenPflichtfeldernHatKeineWarnung() {
+            var note = parser.parse("Sessions/Session 01.md", """
+                    ---
+                    category: session
+                    campaign: "[[Lückenfüller]]"
+                    played_on: 2026-10-24
+                    ---
+                    """);
+
+            assertThat(note.issues()).isEmpty();
+        }
+
+        @Test
+        void fehlendesPflichtfeldNenntFeldUndKategorie() {
+            var note = parser.parse("Sessions/Session 01.md", """
+                    ---
+                    category: session
+                    played_on: 2026-10-24
+                    ---
+                    """);
+
+            assertThat(note.issues()).singleElement().satisfies(issue -> {
+                assertThat(issue.severity()).isEqualTo(Severity.WARNING);
+                assertThat(issue.message()).contains("campaign", "session");
+            });
+        }
+
+        @ParameterizedTest(name = "{0} braucht {1}")
+        @CsvSource({
+                "session,  campaign played_on",
+                "pc,       campaign player",
+                "chapter,  adventure",
+                "section,  adventure chapter",
+                "location, kind",
+                "item,     kind",
+                "reward,   kind",
+                "spell,    level school"})
+        void jedesFehlendeFeldGibtEineEigeneWarnung(String category, String fields) {
+            var note = parser.parse("Test.md", "---\ncategory: " + category + "\n---\n");
+            List<String> expected = List.of(fields.split(" "));
+
+            assertThat(note.issues()).hasSameSizeAs(expected)
+                    .allSatisfy(issue -> assertThat(issue.severity()).isEqualTo(Severity.WARNING));
+            for (String field : expected) {
+                assertThat(note.issues()).extracting(ParseIssue::message)
+                        .anySatisfy(message -> assertThat(message).contains(field));
+            }
+        }
+
+        @ParameterizedTest(name = "kind: {0} fehlt")
+        @ValueSource(strings = {"", "\"\"", "\"   \"", "[]", "null"})
+        void leereWerteZaehlenAlsFehlend(String value) {
+            var note = parser.parse("Orte/Dornbach.md", "---\ncategory: location\nkind: " + value + "\n---\n");
+
+            assertThat(note.issues()).singleElement()
+                    .extracting(ParseIssue::message).asString().contains("kind");
+        }
+
+        @Test
+        void nullIstEinGesetzterWert() {
+            var note = parser.parse("2-Kompendium/Zauber/Feuerblitz.md", """
+                    ---
+                    category: spell
+                    level: 0
+                    school: evocation
+                    ---
+                    """);
+
+            assertThat(note.issues()).isEmpty();
+        }
+
+        @Test
+        void kategorienOhnePflichtfelderBleibenStill() {
+            var note = parser.parse("NPCs/Greta.md", """
+                    ---
+                    category: npc
+                    ---
+                    """);
+
+            assertThat(note.issues()).isEmpty();
+        }
+
+        @Test
+        void unbekannteKategorieGibtKeineWarnungZuPflichtfeldern() {
+            var note = parser.parse("Test.md", """
+                    ---
+                    category: drache
+                    ---
+                    """);
+
+            assertThat(note.issues()).singleElement()
+                    .extracting(ParseIssue::message).asString().contains("drache");
+        }
+
+        @Test
+        void kaputtesYamlGibtNurDenFehler() {
+            var note = parser.parse("Sessions/Session 01.md", """
+                    ---
+                    category: session
+                    campaign: [[Lückenfüller]
+                    ---
+                    """);
+
+            assertThat(note.issues()).extracting(ParseIssue::severity).containsExactly(Severity.ERROR);
+        }
+
+        @Test
+        void ordnernotizBrauchtKeinePflichtfelder() {
+            var note = parser.parse("Items/Items.md", """
+                    ---
+                    tags: [index]
+                    ---
+                    """);
+
+            assertThat(note.issues()).isEmpty();
         }
     }
 }
