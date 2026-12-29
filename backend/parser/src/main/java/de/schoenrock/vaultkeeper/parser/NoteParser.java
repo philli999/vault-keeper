@@ -446,7 +446,7 @@ public class NoteParser {
             return;                                    // dazu gibt es schon die Warnung aus categoryFrom
         }
         for (String field : REQUIRED_FIELDS.getOrDefault(category, List.of())) {
-            if (isMissing(fields.get(field))) {
+            if (FrontmatterValues.isMissing(fields.get(field))) {
                 issues.add(new ParseIssue(Severity.WARNING,
                         "Pflichtfeld " + field + " fehlt (" + category + ")"));
             }
@@ -456,14 +456,6 @@ public class NoteParser {
     /**
      * Fehlend sind null, Text aus Leerzeichen und leere Listen. 0 und false sind gesetzte Werte.
      */
-    private static boolean isMissing(Object value) {
-        return switch (value) {
-            case null -> true;
-            case String s -> s.isBlank();
-            case List<?> list -> list.isEmpty();
-            default -> false;
-        };
-    }
 
     /**
      * Fantasy Statblocks legt eine Notiz mit statblock: true unter ihrem name ab. Passt name
