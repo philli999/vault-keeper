@@ -7,6 +7,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatListModule } from '@angular/material/list';
 import { fieldLabel } from '../field-labels';
+import { valueLabel } from '../value-labels';
 import { MatCardModule } from '@angular/material/card';
 import { categoryLabel } from '../categories';
 import { STAT_KEYS, StatBlock } from '../stat-block/stat-block';
@@ -61,7 +62,7 @@ export class NoteDetail {
       .map(([key, value]) => ({
         key,
         label: fieldLabel(key),
-        parts: toParts(value, note.links.filter(l => l.field === key)),
+        parts: toParts(value, note.links.filter(l => l.field === key), key, note.category),
       }));
   });
 
@@ -169,9 +170,9 @@ function formatDate(text: string): string | null {
   return null;
 }
 
-function toParts(value: unknown, links: LinkView[]): FieldPart[] {
+function toParts(value: unknown, links: LinkView[], field: string, category: string | null): FieldPart[] {
   if (Array.isArray(value)) {
-    return value.flatMap(element => toParts(element, links));
+    return value.flatMap(element => toParts(element, links, field, category));
   }
   const text = String(value).trim();
   const date = formatDate(text);
@@ -180,7 +181,9 @@ function toParts(value: unknown, links: LinkView[]): FieldPart[] {
   }
   const match = SINGLE_WIKILINK.exec(text);
   if (!match) {
-    return [{ text: text.replace(WIKILINK, (_, target, alias) => alias ?? target) }];
+    const plain = text.replace(WIKILINK, (_, target, alias) => alias ?? target);
+    // Nur reine Codes übersetzen, Text mit eingebetteten Links bleibt wie er ist
+    return [{ text: plain === text ? valueLabel(field, text, category) : plain }];
   }
   const [, target, alias] = match;
   const link = links.find(l => l.target === target.trim());
