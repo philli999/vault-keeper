@@ -154,6 +154,35 @@ describe('NoteDetail', () => {
     expect(scroll).toHaveBeenCalled();
   });
 
+  it('zeigt Auswahlwerte deutsch an', async () => {
+    const el = await respond({
+      ...elsa, frontmatter: { category: 'npc', status: 'dead', attitude: 'hostile', gender: 'female' },
+    });
+    const fields = el.querySelector('dl')?.textContent ?? '';
+
+    expect(fields).toContain('tot');
+    expect(fields).toContain('feindselig');
+    expect(fields).toContain('weiblich');
+    expect(fields).not.toContain('hostile');
+  });
+
+  it('übersetzt status je nach Kategorie der Notiz', async () => {
+    const el = await respond({ ...elsa, category: 'campaign', frontmatter: { category: 'campaign', status: 'active' } });
+
+    expect(el.querySelector('dl')?.textContent).toContain('läuft');
+  });
+
+  it('lässt eigene Werte und Listen ohne Eintrag stehen', async () => {
+    const el = await respond({
+      ...elsa, frontmatter: { category: 'npc', role: 'Wache', languages: ['Common', 'Elvish'], status: 'verschollen' },
+    });
+    const fields = el.querySelector('dl')?.textContent ?? '';
+
+    expect(fields).toContain('Wache');
+    expect(fields).toContain('Elvish');
+    expect(fields).toContain('verschollen');
+  });
+
   describe('Warnungen', () => {
     const fehltKind: Issue = {
       path: 'NPCs/Elsa Brandt.md', title: 'Elsa Brandt', severity: 'WARNING',
