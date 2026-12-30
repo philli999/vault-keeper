@@ -17,7 +17,11 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/shell/shell').then(m => m.Shell),
     children: [
       {
-        path: '', title: 'Notizen',
+        path: '', pathMatch: 'full', title: 'Vault Keeper',
+        loadComponent: () => import('./home/home-page/home-page').then(m => m.HomePage)
+      },
+      {
+        path: 'notizen', title: 'Notizen',
         loadComponent: () => import('./notes/note-list/note-list').then(m => m.NoteList)
       },
       {
