@@ -78,3 +78,30 @@ test.describe('Leiste auf dem Handy', () => {
     await expect(sidenav).toBeHidden();
   });
 });
+
+test.describe('Bereichsliste', () => {
+
+  test('zeigt die NPCs als Tabelle und filtert über die Adresse', async ({ page }) => {
+    await page.goto('/bereich/npcs');
+
+    await expect(page.getByRole('heading', { level: 1, name: 'NPCs' })).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: 'Haltung' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Elsa Brandt', exact: true })).toBeVisible();
+
+    await page.getByRole('combobox', { name: 'Haltung' }).click();
+    await page.getByRole('option', { name: 'feindselig' }).click();
+    await expect(page).toHaveURL(/attitude=hostile/);
+    await expect(page.getByRole('link', { name: 'Elsa Brandt', exact: true })).toBeHidden();
+
+    await page.reload();
+    await expect(page.getByRole('link', { name: 'Elsa Brandt', exact: true })).toBeHidden();
+    await expect(page.getByRole('combobox', { name: 'Haltung' })).toContainText('feindselig');
+  });
+
+  test('ein Klick auf einen Namen öffnet die Notiz', async ({ page }) => {
+    await page.goto('/bereich/npcs');
+
+    await page.getByRole('link', { name: 'Elsa Brandt', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Elsa Brandt' })).toBeVisible();
+  });
+});

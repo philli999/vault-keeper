@@ -64,8 +64,29 @@ footer {
     opacity: 1;
 }
 
-.main-nav { display: flex; gap: 4px; margin-left: 24px; }
-.main-nav button { color: inherit; }
-.main-nav button.active { background: color-mix(in srgb, currentColor 12%, transparent); }
-.menu-label { flex: 1; }
-.count { margin-left: 16px; color: var(--mat-sys-on-surface-variant); }
+.main-nav {
+    display: flex;
+    gap: 4px;
+    margin-left: 24px;
+}
+
+.main-nav button {
+    color: inherit;
+}
+
+.main-nav button.active {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.menu-label {
+    flex: 1;
+}
+
+.count {
+    margin-left: 16px;
+    color: var(--mat-sys-on-surface-variant);
+}
+
+main:has(app-area-page) {
+    max-width: none;
+}

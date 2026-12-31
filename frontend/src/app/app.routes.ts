@@ -45,6 +45,10 @@ export const routes: Routes = [
         loadComponent: () => import('./issues/issue-page/issue-page').then(m => m.IssuePage)
       },
       {
+        path: 'bereich/:key', title: 'Bereich',
+        loadComponent: () => import('./areas/area-page/area-page').then(m => m.AreaPage)
+      },
+      {
         path: '**', title: 'Nicht gefunden',
         loadComponent: () => import('./shared/not-found/not-found').then(m => m.NotFound)
       },

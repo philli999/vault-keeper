@@ -1,0 +1,12 @@
+ @switch (column().type) {
+      @case ('LINK') {
+        @for (link of links(); track $index) {
+          @if (link.path) { <a [routerLink]="noteUrl(link.path)">{{ link.text }}</a> } @else { {{ link.text }} }
+          @if (!$last) { , }
+        }
+      }
+      @case ('BOOLEAN') {
+        @if (value() === true) { <mat-icon aria-label="ja">check</mat-icon> }
+      }
+      @default { {{ text() }} }
+    }
