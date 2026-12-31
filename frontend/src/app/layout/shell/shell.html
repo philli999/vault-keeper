@@ -1,10 +1,25 @@
 <mat-toolbar>
   @if (isHandset()) {
-  <button mat-icon-button (click)="sidenav.toggle()" aria-label="Menü">
-    <mat-icon>menu</mat-icon>
-  </button>
+    <button mat-icon-button (click)="sidenav.toggle()" aria-label="Menü">
+      <mat-icon>menu</mat-icon>
+    </button>
   }
   <a routerLink="/" class="brand">Vault Keeper</a>
+
+  @if (!isHandset()) {
+    <nav class="main-nav" aria-label="Bereiche">
+      @for (g of areas.byGroup(); track g.group) {
+        <button mat-button [matMenuTriggerFor]="groupMenu" [matMenuTriggerData]="{ g }"
+                [class.active]="activeGroup() === g.group">
+          {{ g.label }} <mat-icon iconPositionEnd>expand_more</mat-icon>
+        </button>
+      }
+      <button mat-button [matMenuTriggerFor]="toolMenu" [class.active]="activeGroup() === 'TOOLS'">
+        Werkzeuge <mat-icon iconPositionEnd>expand_more</mat-icon>
+      </button>
+    </nav>
+  }
+
   <span class="spacer"></span>
   <app-search-field />
 
@@ -26,32 +41,47 @@
 
 </mat-toolbar>
 
-<mat-sidenav-container class="shell">
-  <mat-sidenav #sidenav [mode]="isHandset() ? 'over' : 'side'" [opened]="!isHandset()">
-    <mat-nav-list>
-      <a mat-list-item routerLink="/combat" routerLinkActive="active-link" (click)="isHandset() && sidenav.close()">
-        <mat-icon matListItemIcon>swords</mat-icon>
-        <span matListItemTitle>Kampf</span>
+<mat-menu #groupMenu="matMenu">
+  <ng-template matMenuContent let-g="g">
+    @for (a of g.areas; track a.key) {
+      <a mat-menu-item [routerLink]="['/bereich', a.key]">
+        <mat-icon>{{ a.icon }}</mat-icon>
+        <span class="menu-label">{{ a.label }}</span>
+        <span class="count">{{ a.count }}</span>
       </a>
-      <a mat-list-item routerLink="/graph" routerLinkActive="active-link" (click)="isHandset() && sidenav.close()">
-        <mat-icon matListItemIcon>hub</mat-icon>
-        <span matListItemTitle>Graph</span>
-      </a>
-      <mat-divider />
+    }
+  </ng-template>
+</mat-menu>
 
-      <a mat-list-item routerLink="/" (click)="isHandset() && sidenav.close()">
-        <mat-icon matListItemIcon>apps</mat-icon>
-        <span matListItemTitle>Alle</span>
-      </a>
-      @for (group of categoryGroups; track group.name) {
-      <h3 matSubheader>{{ group.name }}</h3>
-      @for (category of group.categories; track category.key) {
-      <a mat-list-item routerLink="/" [queryParams]="{ category: category.key }"
-        (click)="isHandset() && sidenav.close()">
-        <mat-icon matListItemIcon>{{ category.icon }}</mat-icon>
-        <span matListItemTitle>{{ category.label }}</span>
-      </a>
+<mat-menu #toolMenu="matMenu">
+  @for (t of tools; track t.path) {
+    <a mat-menu-item [routerLink]="t.path">
+      <mat-icon>{{ t.icon }}</mat-icon><span>{{ t.label }}</span>
+    </a>
+  }
+</mat-menu>
+
+<mat-sidenav-container class="shell">
+  <mat-sidenav #sidenav mode="over">
+    @if (areas.areas.isLoading()) { <mat-progress-bar mode="indeterminate" /> }
+    <mat-nav-list>
+      @for (g of areas.byGroup(); track g.group) {
+        <h3 matSubheader>{{ g.label }}</h3>
+        @for (a of g.areas; track a.key) {
+          <a mat-list-item [routerLink]="['/bereich', a.key]" routerLinkActive="active-link"
+             (click)="sidenav.close()">
+            <mat-icon matListItemIcon>{{ a.icon }}</mat-icon>
+            <span matListItemTitle>{{ a.label }}</span>
+            <span matListItemMeta>{{ a.count }}</span>
+          </a>
+        }
       }
+      <h3 matSubheader>Werkzeuge</h3>
+      @for (t of tools; track t.path) {
+        <a mat-list-item [routerLink]="t.path" routerLinkActive="active-link" (click)="sidenav.close()">
+          <mat-icon matListItemIcon>{{ t.icon }}</mat-icon>
+          <span matListItemTitle>{{ t.label }}</span>
+        </a>
       }
     </mat-nav-list>
   </mat-sidenav>

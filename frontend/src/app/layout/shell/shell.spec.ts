@@ -8,6 +8,7 @@ import { NEVER, Subject } from 'rxjs';
 import { VaultEvents, VaultChange } from '../../shared/vault-events';
 import { StompConnection } from '../../shared/stomp-connections';
 import { IssueStore } from '../../issues/issue-store';
+import { AreaStore } from '../../areas/area-store';
 
 describe('Shell', () => {
   let httpMock: HttpTestingController;
@@ -20,9 +21,19 @@ describe('Shell', () => {
     await TestBed.configureTestingModule({
       imports: [Shell],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
-      { provide: VaultEvents, useValue: { changes$: new Subject<VaultChange>(), connected } }, 
+      { provide: VaultEvents, useValue: { changes$: new Subject<VaultChange>(), connected } },
       { provide: StompConnection, useValue: { connected: signal(false), watch: () => NEVER, reconnect: async () => { } } },
-      { provide: IssueStore, useValue: { errors: issueErrors, warnings: issueWarnings } },],
+      { provide: IssueStore, useValue: { errors: issueErrors, warnings: issueWarnings } },
+      {
+        provide: AreaStore, useValue: {
+          areas: { isLoading: () => false },
+          list: signal([]),
+          byGroup: signal([{
+            group: 'WORLD', label: 'Welt',
+            areas: [{ key: 'npcs', group: 'WORLD', label: 'NPCs', icon: 'person', category: 'npc', columns: [], count: 7 }]
+          }]),
+        }
+      },],
     }).compileComponents();
     httpMock = TestBed.inject(HttpTestingController);
     connected.set(true);

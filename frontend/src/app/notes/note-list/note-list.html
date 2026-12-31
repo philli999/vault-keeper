@@ -1,6 +1,6 @@
 @if (tag()) {
   <mat-chip-set class="filters">
-    <a mat-chip routerLink="/" highlighted>#{{ tag() }} ✕</a>
+    <a mat-chip routerLink="/notizen" highlighted>#{{ tag() }} ✕</a>
   </mat-chip-set>
 }
 
@@ -25,7 +25,7 @@
           <mat-card-content>
             <mat-chip-set>
               @for (t of note.tags; track t) {
-                <a mat-chip routerLink="/" [queryParams]="{ tag: t }">#{{ t }}</a>
+                <a mat-chip routerLink="/notizen" [queryParams]="{ tag: t }">#{{ t }}</a>
               }
             </mat-chip-set>
           </mat-card-content>

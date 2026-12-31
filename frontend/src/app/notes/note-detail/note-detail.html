@@ -12,7 +12,7 @@
   <h1>{{ n.title }}</h1>
   <mat-chip-set>
     @for (tag of n.tags; track tag) {
-    <a mat-chip [routerLink]="['/']" [queryParams]="{ tag }">{{ tag }}</a>
+    <a mat-chip [routerLink]="['/notizen']" [queryParams]="{ tag }">{{ tag }}</a>
     }
   </mat-chip-set>
 </header>

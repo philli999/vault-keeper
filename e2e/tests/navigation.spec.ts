@@ -1,0 +1,80 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('Startseite', () => {
+
+  test('zeigt die Kampagne des Demo-Vaults und führt zu ihrer Notiz', async ({ page }) => {
+    await page.goto('/');
+
+    const card = page.locator('.campaigns mat-card', { hasText: 'Die Asche von Dornbach' });
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('läuft');
+    await expect(card.getByRole('button', { name: 'Zum Spieltisch' })).toBeDisabled();
+
+    await card.getByRole('link', { name: 'Übersicht' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Die Asche von Dornbach' })).toBeVisible();
+  });
+
+  test('listet die Bereiche je Gruppe mit ihrer Zahl', async ({ page }) => {
+    await page.goto('/');
+
+    const welt = page.locator('.groups mat-card', { hasText: 'Welt' });
+    const npcs = welt.getByRole('link', { name: /NPCs/ });
+    await expect(npcs).toHaveAttribute('href', '/bereich/npcs');
+    await expect(npcs).toContainText(/\d+/);
+
+    const werkzeuge = page.locator('.groups mat-card', { hasText: 'Werkzeuge' });
+    await werkzeuge.getByRole('link', { name: /Alle Notizen/ }).click();
+    await expect(page).toHaveURL(/\/notizen$/);
+    await expect(page.getByRole('link', { name: 'Dornbach', exact: true })).toBeVisible();
+  });
+});
+
+test.describe('Leiste', () => {
+
+  test('zeigt die Gruppen und öffnet ein Menü mit ihren Bereichen', async ({ page }) => {
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: 'Bereiche' });
+
+    for (const group of ['Kampagnen', 'Kompendium', 'Welt', 'Bibliothek', 'Werkzeuge']) {
+      await expect(nav.getByRole('button', { name: new RegExp(`^${group}`) })).toBeVisible();
+    }
+
+    await nav.getByRole('button', { name: /^Welt/ }).click();
+    await page.getByRole('menuitem', { name: /NPCs/ }).click();
+    await expect(page).toHaveURL(/\/bereich\/npcs$/);
+  });
+
+  test('Werkzeuge führen zu den festen Seiten', async ({ page }) => {
+    await page.goto('/');
+
+    await page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', { name: /^Werkzeuge/ }).click();
+    await page.getByRole('menuitem', { name: /Warnungen/ }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Warnungen' })).toBeVisible();
+  });
+
+  test('die Marke führt zurück zur Startseite', async ({ page }) => {
+    await page.goto('/notizen');
+
+    await page.getByRole('link', { name: 'Vault Keeper' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('.campaigns')).toBeVisible();
+  });
+});
+
+test.describe('Leiste auf dem Handy', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('zeigt die Gruppen in der Seitenleiste statt oben', async ({ page }) => {
+    await page.goto('/');
+
+    await expect(page.getByRole('navigation', { name: 'Bereiche' })).toBeHidden();
+
+    await page.getByRole('button', { name: 'Menü' }).click();
+    const sidenav = page.locator('mat-sidenav');
+    await expect(sidenav.getByText('Welt', { exact: true })).toBeVisible();
+
+    await sidenav.getByRole('link', { name: /NPCs/ }).click();
+    await expect(page).toHaveURL(/\/bereich\/npcs$/);
+    await expect(sidenav).toBeHidden();
+  });
+});
