@@ -367,3 +367,103 @@ describe('AreaPage mit Vorschau', () => {
   });
 });
 
+describe('AreaPage für Monster und Zauber', () => {
+  const MONSTERS: Area = {
+    key: 'monsters', group: 'COMPENDIUM', label: 'Monster', icon: 'pets', category: 'monster', count: 4,
+    columns: [{ field: 'cr', label: 'HG', type: 'CHALLENGE', filterable: true }],
+  };
+  const SPELLS: Area = {
+    key: 'spells', group: 'COMPENDIUM', label: 'Zauber', icon: 'auto_fix_high', category: 'spell', count: 3,
+    columns: [
+      { field: 'level', label: 'Grad', type: 'NUMBER', filterable: true },
+      { field: 'classes', label: 'Klassen', type: 'LIST', filterable: true },
+    ],
+  };
+  const MONSTER_ROWS: AreaRow[] = [
+    { path: 'M/Oger.md', title: 'Oger', values: { cr: '2' } },
+    { path: 'M/Goblin.md', title: 'Goblin', values: { cr: '1/4' } },
+    { path: 'M/Wolf.md', title: 'Wolf', values: { cr: '1/2' } },
+    { path: 'M/Unbekannt.md', title: 'Unbekannt', values: {} },
+  ];
+  const SPELL_ROWS: AreaRow[] = [
+    { path: 'Z/Feuerpfeil.md', title: 'Feuerpfeil', values: { level: 0, classes: ['sorcerer', 'wizard'] } },
+    { path: 'Z/Heilen.md', title: 'Wunden heilen', values: { level: 1, classes: ['cleric'] } },
+    { path: 'Z/Alt.md', title: 'Alter Zauber', values: { level: 3 } },
+  ];
+
+  let harness: RouterTestingHarness;
+  let httpMock: HttpTestingController;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: 'bereich/:key', component: AreaPage }], withComponentInputBinding()),
+        provideHttpClient(), provideHttpClientTesting(),
+        { provide: AreaStore, useValue: { areas: { hasValue: () => true }, list: signal([MONSTERS, SPELLS]) } },
+        { provide: VaultEvents, useValue: { changes$: new Subject<VaultChange>(), connected: signal(false) } },
+      ],
+    });
+    httpMock = TestBed.inject(HttpTestingController);
+    harness = await RouterTestingHarness.create();
+  });
+
+  afterEach(() => httpMock.verify());
+
+  async function open(url: string) {
+    const page = await harness.navigateByUrl(url, AreaPage);
+    TestBed.tick();
+    const key = /bereich\/(\w+)/.exec(url)![1];
+    httpMock.expectOne(`/api/areas/${key}/rows`).flush(key === 'monsters' ? MONSTER_ROWS : SPELL_ROWS);
+    await harness.fixture.whenStable();
+    return page;
+  }
+
+  const el = () => harness.routeNativeElement as HTMLElement;
+  const titles = () => [...el().querySelectorAll('td:first-child a')].map(a => a.textContent?.trim());
+
+  it('sortiert nach Herausforderungsgrad mit Brüchen, Unbekanntes zuletzt', async () => {
+    await open('/bereich/monsters?sort=cr');
+    expect(titles()).toEqual(['Goblin', 'Wolf', 'Oger', 'Unbekannt']);
+  });
+
+  it('bietet die Herausforderungsgrade im Filter der Größe nach an', async () => {
+    const page = await open('/bereich/monsters');
+
+    expect(page.options()['cr'].map(o => o.value)).toEqual(['1/4', '1/2', '2']);
+  });
+
+  it('filtert den Herausforderungsgrad als Bereich', async () => {
+    await open('/bereich/monsters?cr_min=1/2&cr_max=2');
+    expect(titles()).toEqual(['Oger', 'Wolf']);
+  });
+
+  it('filtert mit nur einer Grenze', async () => {
+    await open('/bereich/monsters?cr_max=1/2');
+    expect(titles()).toEqual(['Goblin', 'Wolf']);
+  });
+
+  it('zeigt Grad 0 als Zaubertrick, auch im Filter', async () => {
+    const page = await open('/bereich/spells');
+
+    expect(el().querySelector('tr.mat-mdc-row')?.textContent).toContain('Zaubertrick');
+    expect(page.options()['level'][0]).toEqual({ value: '0', label: 'Zaubertrick' });
+  });
+
+  it('filtert Zaubertricks über Grad 0 in der Adresse', async () => {
+    await open('/bereich/spells?level=0');
+    expect(titles()).toEqual(['Feuerpfeil']);
+  });
+
+  it('findet einen Zauber über eine Klasse in der Liste', async () => {
+    await open('/bereich/spells?classes=wizard');
+    expect(titles()).toEqual(['Feuerpfeil']);
+  });
+
+  it('erklärt, warum Zauber ohne Klassen fehlen, wenn nichts passt', async () => {
+    await open('/bereich/spells?classes=druid');
+
+    expect(el().textContent).toContain('Keine Treffer');
+    expect(el().textContent).toContain('Notizen ohne Feld „Klassen“ werden bei diesem Filter nicht gezeigt');
+  });
+});
+

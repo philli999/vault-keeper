@@ -98,3 +98,24 @@ describe('compareCells', () => {
     expect(compareCells(undefined, undefined, role, 'npc')).toBe(0);
   });
 });
+
+describe('Herausforderungsgrad und Zaubergrad', () => {
+  it('sortiert den Herausforderungsgrad nach seinem Wert', () => {
+    const cr = col('cr', 'CHALLENGE');
+    expect(compareCells('1/2', '1/4', cr, 'monster')).toBeGreaterThan(0);
+    expect(compareCells('2', '10', cr, 'monster')).toBeLessThan(0);
+    expect(compareCells(undefined, '1/8', cr, 'monster')).toBeGreaterThan(0);
+  });
+
+  it('zeigt Grad 0 bei Zaubern als Zaubertrick und andere Grade als Zahl', () => {
+    const level = col('level', 'NUMBER');
+    expect(cellText(0, level, 'spell')).toBe('Zaubertrick');
+    expect(cellText(3, level, 'spell')).toBe('3');
+  });
+
+  it('lässt Zahlen anderer Kategorien unverändert', () => {
+    expect(cellText(0, col('level', 'NUMBER'), 'pc')).toBe('0');
+    expect(cellText(12, col('cost', 'NUMBER'), 'item')).toBe('12');
+  });
+});
+

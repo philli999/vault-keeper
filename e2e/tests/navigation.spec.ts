@@ -123,3 +123,20 @@ test.describe('Bereichsliste', () => {
     await expect(preview).toBeHidden();
   });
 });
+
+test.describe('Monster', () => {
+
+  test('sortiert nach Herausforderungsgrad mit Brüchen', async ({ page }) => {
+    await page.goto('/bereich/monsters?sort=cr');
+
+    const names = page.locator('td:first-child a');
+    await expect(names).toHaveText(['Goblin', 'Aschewolf']);   // HG 1/4 vor HG 1
+  });
+
+  test('filtert den Herausforderungsgrad als Bereich', async ({ page }) => {
+    await page.goto('/bereich/monsters?cr_min=1');
+
+    await expect(page.getByRole('link', { name: 'Aschewolf', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Goblin', exact: true })).toBeHidden();
+  });
+});

@@ -1,5 +1,6 @@
 import { Column, LinkValue } from './area.model';
 import { valueLabel } from '../notes/value-labels';
+import { compareChallenge } from './challenge';
 
 function isLink(v: unknown): v is LinkValue {
     return typeof v === 'object' && v !== null && 'text' in v;
@@ -16,7 +17,8 @@ export function rawValues(value: unknown): string[] {
 /** Der angezeigte Text einer Zelle, Codes übersetzt. */
 export function cellText(value: unknown, column: Column, category: string): string {
     const values = rawValues(value);
-    if (column.type === 'CODE' || column.type === 'LIST') {
+    // Auch Zahlen: bei Zaubern wird Grad 0 zu "Zaubertrick", andere Zahlen bleiben, wie sie sind
+    if (column.type === 'CODE' || column.type === 'LIST' || column.type === 'NUMBER') {
         return values.map(v => valueLabel(column.field, v, category)).join(', ');
     }
     if (column.type === 'BOOLEAN') return value === true ? 'ja' : '';
@@ -35,5 +37,6 @@ export function compareCells(a: unknown, b: unknown, column: Column, category: s
     const eb = rawValues(b).length === 0;
     if (ea || eb) return Number(ea) - Number(eb);
     if (column.type === 'NUMBER') return Number(a) - Number(b);
+    if (column.type === 'CHALLENGE') return compareChallenge(a, b);
     return cellText(a, column, category).localeCompare(cellText(b, column, category), 'de');
 }

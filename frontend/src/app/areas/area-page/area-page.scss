@@ -56,3 +56,6 @@ tr.mat-mdc-row {
 tr.selected {
   background: var(--mat-sys-secondary-container);
 }
+
+.range { width: 130px; }
+.hint { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }

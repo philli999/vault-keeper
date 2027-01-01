@@ -16,6 +16,7 @@ import { VaultEvents } from "../../shared/vault-events";
 import { AreaCell } from "../area-cell/area-cell";
 import { AreaStore } from "../area-store";
 import { rawValues, cellText, matchesFilter, compareCells } from "../area-values";
+import { challengeValue, compareChallenge } from "../challenge";
 import { AreaRow } from "../area.model";
 import { Title } from "@angular/platform-browser";
 import { NotePreview } from "../note-preview/note-preview";
@@ -65,13 +66,29 @@ export class AreaPage {
   });
   filters = computed(() => {
     const result: Record<string, string> = {};
-    for (const c of this.filterColumns()) {
+    for (const c of this.filterColumns().filter(c => c.type !== 'CHALLENGE')) {
       const v = this.params().get(c.field);
       if (v !== null) result[c.field] = v;
     }
     return result;
   });
-  hasFilters = computed(() => !!this.q() || Object.keys(this.filters()).length > 0);
+  /** Herausforderungsgrad von–bis, in der Adresse als cr_min und cr_max. */
+  ranges = computed(() => {
+    const result: Record<string, { min: string | null; max: string | null }> = {};
+    for (const c of this.filterColumns().filter(c => c.type === 'CHALLENGE')) {
+      const min = this.params().get(`${c.field}_min`);
+      const max = this.params().get(`${c.field}_max`);
+      if (min !== null || max !== null) result[c.field] = { min, max };
+    }
+    return result;
+  });
+
+  hasFilters = computed(() =>
+    !!this.q() || Object.keys(this.filters()).length > 0 || Object.keys(this.ranges()).length > 0);
+
+  /** Listenfelder mit aktivem Filter: Notizen ohne dieses Feld fallen heraus, das sagt der leere Zustand. */
+  listFilterLabels = computed(() =>
+    this.filterColumns().filter(c => c.type === 'LIST' && this.filters()[c.field] !== undefined).map(c => c.label));
 
   /** Auswahlwerte je Filter, aus allen Zeilen, damit man aus einem Filter wieder herauskommt. */
   options = computed(() => {
@@ -81,7 +98,9 @@ export class AreaPage {
       const values = new Set(this.all().flatMap(r => rawValues(r.values[c.field])));
       result[c.field] = [...values]
         .map(value => ({ value, label: cellText(value, c, category) }))
-        .sort((a, b) => a.label.localeCompare(b.label, 'de', { numeric: true }));
+        .sort((a, b) => c.type === 'CHALLENGE' ? compareChallenge(a.value, b.value)
+          : c.type === 'NUMBER' ? Number(a.value) - Number(b.value)   // nach Wert, nicht nach "Zaubertrick"
+          : a.label.localeCompare(b.label, 'de', { numeric: true }));
     }
     return result;
   });
@@ -90,9 +109,11 @@ export class AreaPage {
     const q = this.q().trim().toLowerCase();
     const filters = this.filters();
     const byField = new Map(this.columns().map(c => [c.field, c]));
+    const ranges = this.ranges();
     return this.all().filter(row =>
       (!q || row.title.toLowerCase().includes(q)) &&
-      Object.entries(filters).every(([field, f]) => matchesFilter(row.values[field], byField.get(field)!, f)));
+      Object.entries(filters).every(([field, f]) => matchesFilter(row.values[field], byField.get(field)!, f)) &&
+      Object.entries(ranges).every(([field, r]) => inRange(row.values[field], r.min, r.max)));
   });
 
   sorted = computed(() => {
@@ -192,4 +213,11 @@ export class AreaPage {
       this.setParam('preview', null);
     }
   }
+}
+
+/** Liegt ein Herausforderungsgrad im Bereich? Ohne Grenzen passt alles, mit Grenze fällt Unbekanntes heraus. */
+function inRange(value: unknown, min: string | null, max: string | null): boolean {
+  const v = challengeValue(value);
+  if (Number.isNaN(v)) return false;
+  return (min === null || v >= challengeValue(min)) && (max === null || v <= challengeValue(max));
 }

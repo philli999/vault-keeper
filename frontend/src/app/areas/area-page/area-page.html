@@ -21,6 +21,25 @@
                 <mat-button-toggle value="true">ja</mat-button-toggle>
                 <mat-button-toggle value="false">nein</mat-button-toggle>
             </mat-button-toggle-group>
+            } @else if (c.type === 'CHALLENGE') {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="range">
+                <mat-label>{{ c.label }} von</mat-label>
+                <mat-select [value]="ranges()[c.field]?.min ?? ''" (selectionChange)="setParam(c.field + '_min', $event.value)">
+                    <mat-option value="">beliebig</mat-option>
+                    @for (o of options()[c.field]; track o.value) {
+                    <mat-option [value]="o.value">{{ o.label }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="range">
+                <mat-label>{{ c.label }} bis</mat-label>
+                <mat-select [value]="ranges()[c.field]?.max ?? ''" (selectionChange)="setParam(c.field + '_max', $event.value)">
+                    <mat-option value="">beliebig</mat-option>
+                    @for (o of options()[c.field]; track o.value) {
+                    <mat-option [value]="o.value">{{ o.label }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
             } @else {
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
                 <mat-label>{{ c.label }}</mat-label>
@@ -65,6 +84,9 @@
         } @else if (!rows.isLoading()) {
         @if (hasFilters()) {
         <p>Keine Treffer für diese Filter.</p>
+        @for (label of listFilterLabels(); track label) {
+        <p class="hint">Notizen ohne Feld „{{ label }}“ werden bei diesem Filter nicht gezeigt.</p>
+        }
         <button mat-button (click)="resetFilters()">Filter zurücksetzen</button>
         } @else {
         <p>Keine Notizen in diesem Bereich.</p>
