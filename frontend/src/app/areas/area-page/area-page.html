@@ -1,71 +1,90 @@
 @if (notFound()) {
-  <h1>Bereich nicht gefunden</h1>
-  <a routerLink="/">Zur Startseite</a>
+<h1>Bereich nicht gefunden</h1>
+<a routerLink="/">Zur Startseite</a>
 } @else if (area(); as a) {
-  <h1>{{ a.label }}</h1>
+<h1>{{ a.label }}</h1>
 
-  <div class="filters">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Name</mat-label>
-      <input matInput [value]="q()" (input)="setParam('q', $any($event.target).value, true)" />
-      <mat-icon matSuffix>search</mat-icon>
-    </mat-form-field>
+<div class="layout">
+    <div class="list">
+        <div class="filters">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Name</mat-label>
+                <input matInput [value]="q()" (input)="setParam('q', $any($event.target).value, true)" />
+                <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
 
-    @for (c of filterColumns(); track c.field) {
-      @if (c.type === 'BOOLEAN') {
-        <mat-button-toggle-group [value]="filters()[c.field] ?? ''" (change)="setParam(c.field, $event.value)"
-                                 [attr.aria-label]="c.label">
-          <mat-button-toggle value="">{{ c.label }}: egal</mat-button-toggle>
-          <mat-button-toggle value="true">ja</mat-button-toggle>
-          <mat-button-toggle value="false">nein</mat-button-toggle>
-        </mat-button-toggle-group>
-      } @else {
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>{{ c.label }}</mat-label>
-          <mat-select [value]="filters()[c.field] ?? ''" (selectionChange)="setParam(c.field, $event.value)">
-            <mat-option value="">alle</mat-option>
-            @for (o of options()[c.field]; track o.value) {
-              <mat-option [value]="o.value">{{ o.label }}</mat-option>
+            @for (c of filterColumns(); track c.field) {
+            @if (c.type === 'BOOLEAN') {
+            <mat-button-toggle-group [value]="filters()[c.field] ?? ''" (change)="setParam(c.field, $event.value)"
+                [attr.aria-label]="c.label">
+                <mat-button-toggle value="">{{ c.label }}: egal</mat-button-toggle>
+                <mat-button-toggle value="true">ja</mat-button-toggle>
+                <mat-button-toggle value="false">nein</mat-button-toggle>
+            </mat-button-toggle-group>
+            } @else {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ c.label }}</mat-label>
+                <mat-select [value]="filters()[c.field] ?? ''" (selectionChange)="setParam(c.field, $event.value)">
+                    <mat-option value="">alle</mat-option>
+                    @for (o of options()[c.field]; track o.value) {
+                    <mat-option [value]="o.value">{{ o.label }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
             }
-          </mat-select>
-        </mat-form-field>
-      }
+            }
+        </div>
+
+        @if (rows.isLoading()) { <mat-progress-bar mode="indeterminate" /> }
+
+        @if (rows.error()) {
+        <p class="error">Die Liste konnte nicht geladen werden.</p>
+        } @else if (sorted().length) {
+        <table mat-table [dataSource]="sorted()" matSort [matSortActive]="sort()?.field ?? ''"
+            [matSortDirection]="sort()?.direction ?? ''" (matSortChange)="onSort($event)">
+            <ng-container matColumnDef="title">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+                <td mat-cell *matCellDef="let row">
+                    <a [routerLink]="noteUrl(row.path)" (click)="select(row, $event)">{{ row.title }}</a>
+                </td>
+            </ng-container>
+
+            @for (c of columns(); track c.field) {
+            <ng-container [matColumnDef]="c.field">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ c.label }}</th>
+                <td mat-cell *matCellDef="let row">
+                    <app-area-cell [value]="row.values[c.field]" [column]="c" [category]="a.category" />
+                </td>
+            </ng-container>
+            }
+
+                       <tr mat-header-row *matHeaderRowDef="displayedColumns(); sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns()" [class.selected]="row.path === preview()"
+                (click)="select(row)"></tr>
+        </table>
+        } @else if (!rows.isLoading()) {
+        @if (hasFilters()) {
+        <p>Keine Treffer für diese Filter.</p>
+        <button mat-button (click)="resetFilters()">Filter zurücksetzen</button>
+        } @else {
+        <p>Keine Notizen in diesem Bereich.</p>
+        }
+        }
+    </div>
+
+    @if (preview(); as p) {
+    @if (layout() !== 'sheet') {
+    <app-note-preview [class]="layout()" [path]="p" (open)="setParam('preview', $event, true)"
+        (closed)="setParam('preview', null)" />
     }
-  </div>
-
-  @if (rows.isLoading()) { <mat-progress-bar mode="indeterminate" /> }
-
-  @if (rows.error()) {
-    <p class="error">Die Liste konnte nicht geladen werden.</p>
-  } @else if (sorted().length) {
-    <table mat-table [dataSource]="sorted()" matSort
-           [matSortActive]="sort()?.field ?? ''" [matSortDirection]="sort()?.direction ?? ''"
-           (matSortChange)="onSort($event)">
-      <ng-container matColumnDef="title">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
-        <td mat-cell *matCellDef="let row"><a [routerLink]="noteUrl(row.path)">{{ row.title }}</a></td>
-      </ng-container>
-
-      @for (c of columns(); track c.field) {
-        <ng-container [matColumnDef]="c.field">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ c.label }}</th>
-          <td mat-cell *matCellDef="let row">
-            <app-area-cell [value]="row.values[c.field]" [column]="c" [category]="a.category" />
-          </td>
-        </ng-container>
-      }
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns(); sticky: true"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns()"></tr>
-    </table>
-  } @else if (!rows.isLoading()) {
-    @if (hasFilters()) {
-      <p>Keine Treffer für diese Filter.</p>
-      <button mat-button (click)="resetFilters()">Filter zurücksetzen</button>
-    } @else {
-      <p>Keine Notizen in diesem Bereich.</p>
     }
-  }
+</div>
 } @else {
-  <mat-progress-bar mode="indeterminate" />
+<mat-progress-bar mode="indeterminate" />
 }
+
+<ng-template #sheet>
+    @if (preview(); as p) {
+    <app-note-preview [path]="p" (open)="setParam('preview', $event, true)" (closed)="setParam('preview', null)" />
+    }
+</ng-template>

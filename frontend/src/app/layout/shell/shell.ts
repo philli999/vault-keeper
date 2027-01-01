@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, computed, effect, inject, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -88,6 +88,9 @@ export class Shell {
   );
 
 
+  /** Auf dem Handy ist die Suche eine Lupe, die das Feld über die ganze Leiste aufklappt. */
+  protected searchOpen = signal(false);
+
   private sidenav = viewChild.required<MatSidenav>('sidenav');
 
   constructor() {
@@ -95,6 +98,7 @@ export class Shell {
     effect(() => {
       if (!this.isHandset()) {
         this.sidenav().close();
+        this.searchOpen.set(false);
       }
     });
   }

@@ -1,0 +1,15 @@
+:host { display: block; padding: 0 16px 16px; }
+header {
+  display: flex; align-items: center; gap: 8px;
+  position: sticky; top: 0; z-index: 1;
+  background: var(--mat-sys-surface);
+}
+h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 12px 0;
+  font: var(--mat-sys-title-large);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,4 +1,11 @@
 <mat-toolbar>
+  @if (isHandset() && searchOpen()) {
+  <!-- Handy: die Suche übernimmt die ganze Leiste, bis sie wieder zugeklappt wird -->
+  <button mat-icon-button (click)="searchOpen.set(false)" aria-label="Suche schließen">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <app-search-field class="expanded" autofocus (dismiss)="searchOpen.set(false)" />
+  } @else {
   @if (isHandset()) {
     <button mat-icon-button (click)="sidenav.toggle()" aria-label="Menü">
       <mat-icon>menu</mat-icon>
@@ -21,7 +28,13 @@
   }
 
   <span class="spacer"></span>
+  @if (isHandset()) {
+  <button mat-icon-button (click)="searchOpen.set(true)" aria-label="Suchen">
+    <mat-icon>search</mat-icon>
+  </button>
+  } @else {
   <app-search-field />
+  }
 
   <a mat-icon-button routerLink="/issues" matTooltip="Warnungen"
    [matBadge]="store.errors() + store.warnings()" [matBadgeHidden]="store.errors() + store.warnings() === 0"
@@ -38,6 +51,7 @@
   <button mat-icon-button (click)="logout()" matTooltip="Abmelden" aria-label="Abmelden">
     <mat-icon>logout</mat-icon>
   </button>
+  }
 
 </mat-toolbar>
 

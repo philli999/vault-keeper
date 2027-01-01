@@ -98,10 +98,28 @@ test.describe('Bereichsliste', () => {
     await expect(page.getByRole('combobox', { name: 'Haltung' })).toContainText('feindselig');
   });
 
-  test('ein Klick auf einen Namen öffnet die Notiz', async ({ page }) => {
+  test('ein Klick zeigt die Vorschau, „Ganze Notiz“ öffnet die Detailseite', async ({ page }) => {
     await page.goto('/bereich/npcs');
 
     await page.getByRole('link', { name: 'Elsa Brandt', exact: true }).click();
+    await expect(page).toHaveURL(/preview=NPCs%2FElsa(%20|\+)Brandt\.md/);
+    const preview = page.locator('app-note-preview');
+    await expect(preview.getByRole('heading', { name: 'Elsa Brandt' })).toBeVisible();
+
+    await preview.getByRole('link', { name: 'Ganze Notiz' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Elsa Brandt' })).toBeVisible();
+  });
+
+  test('ein Wikilink in der Vorschau wechselt die Vorschau, Escape schließt sie', async ({ page }) => {
+    await page.goto('/bereich/npcs?preview=NPCs%2FElsa%20Brandt.md');
+    const preview = page.locator('app-note-preview');
+    await expect(preview.getByRole('heading', { name: 'Elsa Brandt' })).toBeVisible();
+
+    await preview.locator('.note-body').getByRole('link', { name: 'Harbin Oster' }).click();
+    await expect(preview.getByRole('heading', { name: 'Harbin Oster' })).toBeVisible();
+    await expect(page).toHaveURL(/\/bereich\/npcs\?/);
+
+    await page.keyboard.press('Escape');
+    await expect(preview).toBeHidden();
   });
 });

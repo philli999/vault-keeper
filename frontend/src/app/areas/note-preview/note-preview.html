@@ -1,0 +1,14 @@
+@if (note.error()) {
+  <p class="error">Die Notiz konnte nicht geladen werden.</p>
+} @else if (note.value(); as n) {
+  <header>
+    <h2>{{ n.title }}</h2>
+    <a mat-button [routerLink]="noteUrl(n.path)">Ganze Notiz</a>
+    <button mat-icon-button (click)="closed.emit()" aria-label="Vorschau schließen">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+  <app-note-view [note]="n" compact (linkClick)="openLink($event)" />
+} @else {
+  <mat-progress-bar mode="indeterminate" />
+}

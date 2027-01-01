@@ -1,5 +1,13 @@
-:host(.compact) .detail { grid-template-columns: 1fr; }
-:host(.compact) aside { position: static; order: -1; }   /* Infobox über dem Text */
+.detail {
+  grid-template-columns: 1fr;
+}
+
+:host(.compact) aside {
+  position: static;
+  order: -1;
+}
+
+/* Infobox über dem Text */
 
 .detail {
   display: grid;
@@ -21,9 +29,14 @@
   border-left: 4px solid var(--vk-warning, #c88a00);
   border-radius: 4px;
 
-  &.has-errors { border-left-color: var(--mat-sys-error); }
+  &.has-errors {
+    border-left-color: var(--mat-sys-error);
+  }
 
-  .all-issues { align-self: flex-start; font-size: 0.875em; }
+  .all-issues {
+    align-self: flex-start;
+    font-size: 0.875em;
+  }
 }
 
 .infobox dl {
@@ -85,6 +98,20 @@ aside {
   }
 
   .detail {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Vorschau: eine Spalte, Infobox über dem Text, ohne doppelten Titel */
+:host(.compact) .detail {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:host(.compact) aside {
+  position: static;
+  order: -1;
+}
+
+:host(.compact) .infobox mat-card-title {
+  display: none;
 }

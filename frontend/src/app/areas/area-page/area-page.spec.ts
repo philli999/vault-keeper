@@ -3,8 +3,10 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { signal } from '@angular/core';
-import { Subject } from 'rxjs';
+import { Component, signal } from '@angular/core';
+import { NEVER, Observable, of, Subject } from 'rxjs';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { AreaPage } from './area-page';
 import { AreaStore } from '../area-store';
 import { Area, AreaRow } from '../area.model';
@@ -161,3 +163,207 @@ describe('AreaPage', () => {
     expect(titles()).toContain('Neu');
   });
 });
+
+/** Ziel für „ganze Notiz öffnen“; die Detailseite selbst ist hier egal. */
+@Component({ template: '' })
+class NoteStub {}
+
+describe('AreaPage mit Vorschau', () => {
+  let harness: RouterTestingHarness;
+  let httpMock: HttpTestingController;
+
+  async function setup(layout: 'side' | 'panel' | 'sheet') {
+    const wide = layout === 'side';
+    const narrow = layout === 'sheet';
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'bereich/:key', component: AreaPage },
+          { path: 'notes/**', component: NoteStub },
+        ], withComponentInputBinding()),
+        provideHttpClient(), provideHttpClientTesting(),
+        { provide: AreaStore, useValue: { areas: { hasValue: () => true }, list: signal([NPCS]) } },
+        { provide: VaultEvents, useValue: { changes$: new Subject<VaultChange>(), connected: signal(false) } },
+        { provide: BreakpointObserver, useValue: { isMatched: () => wide, observe: () => of({
+          matches: true,
+          breakpoints: { '(min-width: 1280px)': wide, '(max-width: 599.98px)': narrow },
+        }) } },
+      ],
+    });
+    httpMock = TestBed.inject(HttpTestingController);
+    harness = await RouterTestingHarness.create();
+  }
+
+  afterEach(() => httpMock.verify());
+
+  /** Die Vorschau lädt ihre Notiz selbst; hier zählt nur die Seite, also einfach beantworten. */
+  function flushNotes() {
+    httpMock.match(r => r.url.startsWith('/api/notes/')).forEach(r => r.flush({
+      path: 'NPCs/Elsa Brandt.md', title: 'Elsa Brandt', category: 'npc', frontmatter: {}, tags: [],
+      html: '', links: [], backlinks: [], embeds: [], toc: [], issues: [],
+    }));
+  }
+
+  async function open(url: string) {
+    const page = await harness.navigateByUrl(url, AreaPage);
+    TestBed.tick();
+    httpMock.expectOne('/api/areas/npcs/rows').flush(ROWS);
+    await settle();
+    return page;
+  }
+
+  const el = () => harness.routeNativeElement as HTMLElement;
+  const url = () => decodeURIComponent(TestBed.inject(Router).url);
+  const row = (title: string) =>
+    [...el().querySelectorAll<HTMLElement>('tr.mat-mdc-row')].find(r => r.textContent?.includes(title))!;
+
+  /**
+   * Navigation, Laden der Vorschau und Rendern laufen nacheinander.
+   * whenStable() allein würde auf die Anfrage der Vorschau warten, die hier erst beantwortet wird.
+   */
+  async function settle() {
+    for (let i = 0; i < 5; i++) {
+      TestBed.tick();
+      flushNotes();
+      await new Promise(resolve => setTimeout(resolve));
+    }
+    harness.detectChanges();
+  }
+
+  function key(k: string) {
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+  }
+
+  it('ein Klick auf eine Zeile setzt die Vorschau und markiert die Zeile', async () => {
+    await setup('side');
+    await open('/bereich/npcs');
+
+    row('Elsa Brandt').click();
+    await settle();
+
+    expect(url()).toContain('preview=NPCs/Elsa Brandt.md');
+    expect(row('Elsa Brandt').classList).toContain('selected');
+    expect(el().querySelector('app-note-preview.side')).not.toBeNull();
+  });
+
+  it('ein Klick auf den Namen zählt einmal und navigiert nicht', async () => {
+    await setup('side');
+    await open('/bereich/npcs');
+
+    row('Elsa Brandt').querySelector<HTMLAnchorElement>('td a')!.click();
+    await settle();
+
+    expect(url()).toBe('/bereich/npcs?preview=NPCs/Elsa Brandt.md');
+  });
+
+  it('ein zweiter Klick auf dieselbe Zeile öffnet die ganze Notiz', async () => {
+    await setup('side');
+    await open('/bereich/npcs?preview=NPCs/Elsa%20Brandt.md');
+
+    row('Elsa Brandt').click();
+    await settle();
+
+    expect(url()).toBe('/notes/NPCs/Elsa Brandt');
+  });
+
+  it('zeigt die Vorschau bei mittlerer Breite als Panel', async () => {
+    await setup('panel');
+    await open('/bereich/npcs?preview=NPCs/Elsa%20Brandt.md');
+
+    expect(el().querySelector('app-note-preview.panel')).not.toBeNull();
+  });
+
+  /** Das Bottom Sheet der Seite selbst, nicht das aus dem Root-Injector: MatBottomSheetModule bringt ein eigenes mit. */
+  function fakeSheet(afterDismissed: Observable<void> = NEVER) {
+    const dismiss = vi.fn();
+    const sheet = harness.routeDebugElement!.injector.get(MatBottomSheet);
+    const openSpy = vi.spyOn(sheet, 'open').mockReturnValue(
+      { afterDismissed: () => afterDismissed, dismiss } as unknown as MatBottomSheetRef);
+    return { openSpy, dismiss };
+  }
+
+  it('öffnet die Vorschau auf dem Handy als Bottom Sheet und entfernt sie beim Schließen', async () => {
+    await setup('sheet');
+    await open('/bereich/npcs');
+    const dismissed = new Subject<void>();
+    const { openSpy } = fakeSheet(dismissed);
+
+    row('Elsa Brandt').click();
+    await settle();
+
+    expect(openSpy).toHaveBeenCalledTimes(1);
+    expect(el().querySelector('app-note-preview')).toBeNull();
+
+    dismissed.next();
+    await settle();
+    expect(url()).toBe('/bereich/npcs');
+  });
+
+  it('schließt das Bottom Sheet, wenn die Vorschau aus der Adresse verschwindet', async () => {
+    await setup('sheet');
+    await open('/bereich/npcs');
+    const { dismiss } = fakeSheet();
+    row('Elsa Brandt').click();
+    await settle();
+
+    await harness.navigateByUrl('/bereich/npcs');
+    await settle();
+
+    expect(dismiss).toHaveBeenCalled();
+  });
+
+  it('wechselt die Vorschau mit den Pfeiltasten und schließt sie mit Escape', async () => {
+    await setup('side');
+    await open('/bereich/npcs');
+
+    key('ArrowDown');
+    await settle();
+    expect(url()).toContain('preview=NPCs/Elsa Brandt.md');
+
+    key('ArrowDown');
+    await settle();
+    expect(url()).toContain('preview=NPCs/Varek der Graue.md');
+
+    key('ArrowUp');
+    await settle();
+    expect(url()).toContain('preview=NPCs/Elsa Brandt.md');
+
+    key('Escape');
+    await settle();
+    expect(url()).toBe('/bereich/npcs');
+  });
+
+  it('öffnet die Notiz der Vorschau mit Enter', async () => {
+    await setup('side');
+    await open('/bereich/npcs?preview=NPCs/Varek%20der%20Graue.md');
+
+    key('Enter');
+    await settle();
+
+    expect(url()).toBe('/notes/NPCs/Varek der Graue');
+  });
+
+  it('ignoriert Tasten im Suchfeld', async () => {
+    await setup('side');
+    await open('/bereich/npcs');
+
+    el().querySelector('input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    await settle();
+
+    expect(url()).toBe('/bereich/npcs');
+  });
+
+  it('behält die Vorschau beim Zurücksetzen der Filter', async () => {
+    await setup('side');
+    await open('/bereich/npcs?q=gibtsnicht&preview=NPCs/Elsa%20Brandt.md&sort=-title');
+
+    [...el().querySelectorAll<HTMLButtonElement>('button')]
+      .find(b => b.textContent?.includes('Filter zurücksetzen'))!.click();
+    await settle();
+
+    expect(url()).toContain('preview=NPCs/Elsa Brandt.md');
+    expect(url()).toContain('sort=-title');
+    expect(url()).not.toContain('q=');
+  });
+});
+

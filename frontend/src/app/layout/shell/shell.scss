@@ -10,6 +10,8 @@ mat-toolbar {
 }
 
 .brand {
+    white-space: nowrap;
+    margin-right: 8px;
     color: inherit;
     text-decoration: none;
     font: var(--mat-sys-title-large);
@@ -88,5 +90,13 @@ footer {
 }
 
 main:has(app-area-page) {
-    max-width: none;
+  max-width: none;
+  flex: 1 1 0;      /* so hoch wie der Platz zwischen Leiste und Fußzeile, nicht so hoch wie der Inhalt */
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Aufgeklappte Suche auf dem Handy: nimmt den ganzen Platz der Leiste */
+app-search-field.expanded {
+    flex: 1 1 auto;
 }

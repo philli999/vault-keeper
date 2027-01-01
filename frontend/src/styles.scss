@@ -160,3 +160,22 @@ details[open] > summary.callout-title::after {
 .note-body :is(h2, h3, h4, h5, h6) {
   scroll-margin-top: 80px;   // Höhe deiner Toolbar plus etwas Luft
 }
+
+/*
+ * Suchfeld in der Leiste: darf schrumpfen. Material gibt dem Eingabebereich sonst fest 180 px,
+ * und auf dem Handy wird die Leiste und damit die ganze Seite breiter als der Bildschirm.
+ */
+app-search-field {
+  display: block;
+  flex: 0 1 240px;
+  min-width: 0;
+}
+
+app-search-field .mat-mdc-form-field {
+  width: 100%;
+}
+
+app-search-field .mat-mdc-form-field-infix {
+  width: auto;
+  min-width: 0;
+}
