@@ -1,0 +1,66 @@
+<section class="campaigns">
+  <h1>Kampagnen</h1>
+
+  @if (campaigns.isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (campaigns.error()) {
+    <p class="error">Die Kampagnen konnten nicht geladen werden.</p>
+  } @else {
+    <div class="grid">
+      @for (c of sortedCampaigns(); track c.path) {
+        <mat-card appearance="outlined">
+          <mat-card-header>
+            <mat-icon mat-card-avatar>flag</mat-icon>
+            <mat-card-title>{{ c.title }}</mat-card-title>
+            @if (status(c); as s) { <mat-card-subtitle>{{ s }}</mat-card-subtitle> }
+          </mat-card-header>
+          @if (module(c); as m) {
+            <mat-card-content>
+              Abenteuer:
+              @if (m.path) { <a [routerLink]="noteUrl(m.path)">{{ m.text }}</a> } @else { {{ m.text }} }
+            </mat-card-content>
+          }
+          <mat-card-actions>
+            <span matTooltip="kommt mit #20"><button mat-flat-button disabled>Zum Spieltisch</button></span>
+            <a mat-button [routerLink]="noteUrl(c.path)">Übersicht</a>
+          </mat-card-actions>
+        </mat-card>
+      } @empty {
+        @if (!campaigns.isLoading()) {
+          <p>Noch keine Kampagne. Lege eine Notiz mit <code>category: campaign</code> an.</p>
+        }
+      }
+    </div>
+  }
+</section>
+
+<div class="grid groups">
+  @for (g of groups(); track g.group) {
+    <mat-card appearance="outlined">
+      <mat-card-header><mat-card-title>{{ g.label }}</mat-card-title></mat-card-header>
+      <mat-nav-list>
+        @for (a of g.areas; track a.key) {
+          <a mat-list-item [routerLink]="['/bereich', a.key]">
+            <mat-icon matListItemIcon>{{ a.icon }}</mat-icon>
+            <span matListItemTitle>{{ a.label }}</span>
+            <span matListItemMeta class="count">{{ a.count }}</span>
+          </a>
+        }
+      </mat-nav-list>
+    </mat-card>
+  }
+
+  <mat-card appearance="outlined">
+    <mat-card-header><mat-card-title>Werkzeuge</mat-card-title></mat-card-header>
+    <mat-nav-list>
+      <a mat-list-item routerLink="/combat"><mat-icon matListItemIcon>swords</mat-icon><span matListItemTitle>Kampf</span></a>
+      <a mat-list-item routerLink="/graph"><mat-icon matListItemIcon>hub</mat-icon><span matListItemTitle>Graph</span></a>
+      <a mat-list-item routerLink="/issues">
+        <mat-icon matListItemIcon>report</mat-icon><span matListItemTitle>Warnungen</span>
+        <span matListItemMeta class="count">{{ issues.total() }}</span>
+      </a>
+      <a mat-list-item routerLink="/notizen"><mat-icon matListItemIcon>apps</mat-icon><span matListItemTitle>Alle Notizen</span></a>
+    </mat-nav-list>
+  </mat-card>
+</div>

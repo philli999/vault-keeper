@@ -17,7 +17,11 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/shell/shell').then(m => m.Shell),
     children: [
       {
-        path: '', title: 'Notizen',
+        path: '', pathMatch: 'full', title: 'Vault Keeper',
+        loadComponent: () => import('./home/home-page/home-page').then(m => m.HomePage)
+      },
+      {
+        path: 'notizen', title: 'Notizen',
         loadComponent: () => import('./notes/note-list/note-list').then(m => m.NoteList)
       },
       {
@@ -39,6 +43,10 @@ export const routes: Routes = [
       {
         path: 'issues', title: 'Warnungen',
         loadComponent: () => import('./issues/issue-page/issue-page').then(m => m.IssuePage)
+      },
+      {
+        path: 'bereich/:key', title: 'Bereich',
+        loadComponent: () => import('./areas/area-page/area-page').then(m => m.AreaPage)
       },
       {
         path: '**', title: 'Nicht gefunden',

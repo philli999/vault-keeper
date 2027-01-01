@@ -1,0 +1,61 @@
+:host {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+table {
+  width: 100%;
+}
+
+.layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 24px;
+}
+
+.list {
+  flex: 3 1 0;
+  min-width: 0;
+  overflow: auto;
+}
+
+app-note-preview.side {
+  flex: 2 1 0;
+  min-width: 360px;
+  overflow: auto;
+  border-left: 1px solid var(--mat-sys-outline-variant);
+}
+
+app-note-preview.panel {
+  position: fixed;
+  top: 64px;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 90vw);
+  overflow: auto;
+  background: var(--mat-sys-surface);
+  box-shadow: var(--mat-sys-level3);
+  z-index: 200;   /* über dem klebenden Tabellenkopf, unter den Overlays von Material */
+}
+
+tr.mat-mdc-row {
+  cursor: pointer;
+}
+
+tr.selected {
+  background: var(--mat-sys-secondary-container);
+}
+
+.range { width: 130px; }
+.hint { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }

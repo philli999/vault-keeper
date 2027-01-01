@@ -9,6 +9,7 @@ import java.util.List;
 
 public interface NoteRepository extends JpaRepository<NoteEntity, String> {
 
+    @EntityGraph(attributePaths = "links")
     List<NoteEntity> findByCategoryOrderByTitle(String category);
 
     @EntityGraph(attributePaths = "links")

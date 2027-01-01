@@ -1,3 +1,4 @@
 <mat-form-field appearance="outline" subscriptSizing="dynamic">
-  <input matInput type="search" placeholder="Suchen …" [formControl]="search" />
+  <input #input matInput type="search" placeholder="Suchen …" aria-label="Suchen"
+         [formControl]="search" (keydown.escape)="dismiss.emit()" />
 </mat-form-field>

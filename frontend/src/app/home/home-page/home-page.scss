@@ -1,0 +1,15 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.groups { margin-top: 32px; }
+
+mat-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.count { color: var(--mat-sys-on-surface-variant); }
+
+/* Kompakte Listen: weniger Höhe je Zeile als der Standard von mat-nav-list */
+.groups mat-nav-list { --mat-list-list-item-one-line-container-height: 40px; }

@@ -119,6 +119,7 @@ const VALUE_LABELS: Record<string, Record<string, string>> = {
   },
   'reward.kind': { boon: 'Gabe', charm: 'Talisman', blessing: 'Segen', pact: 'Pakt', other: 'Sonstiges' },
   rarity: RARITY,
+  'spell.level': { '0': 'Zaubertrick' },
 };
 
 /**
