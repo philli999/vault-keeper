@@ -1,0 +1,61 @@
+<div class="detail">
+  <div class="main-column">
+    @if (note().issues?.length) {
+    <div class="note-issues" [class.has-errors]="hasErrors()" role="status">
+      @for (i of note().issues; track $index) {
+      <app-issue-line [issue]="i" [showTitle]="false" />
+      }
+      <a routerLink="/issues" class="all-issues">Alle Warnungen im Vault</a>
+    </div>
+    }
+    <article class="note-body" [innerHTML]="html()" (click)="onBodyClick($event)"></article>
+
+    @if (!compact() && note().backlinks.length) {
+    <section>
+      <h2>Verweise auf diese Notiz</h2>
+      <mat-nav-list>
+        @for (b of note().backlinks; track b.path) {
+        <a mat-list-item [routerLink]="noteUrl(b.path)">{{ b.title }}</a>
+        }
+      </mat-nav-list>
+    </section>
+    }
+  </div>
+
+  @if (fields().length || (!compact() && note().toc.length > 1)) {
+  <aside>
+    @if (fields().length) {
+    <mat-card appearance="outlined" class="infobox">
+      <mat-card-header>
+        <mat-card-title>{{ note().title }}</mat-card-title>
+        <mat-card-subtitle>{{ categoryLabel(note().category) }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <app-stat-block [frontmatter]="note().frontmatter" />
+        <dl>
+          @for (f of fields(); track f.key) {
+          <dt>{{ f.label }}</dt>
+          <dd>
+            @for (p of f.parts; track $index) {
+            @if (p.path) { <a [routerLink]="noteUrl(p.path)">{{ p.text }}</a> } @else { {{ p.text }} }
+            @if (!$last) { , }
+            }
+          </dd>
+          }
+        </dl>
+      </mat-card-content>
+    </mat-card>
+    }
+    @if (!compact() && note().toc.length > 1) {
+    <nav class="toc" aria-label="Inhalt">
+      <h2>Inhalt</h2>
+      @for (entry of note().toc; track entry.id) {
+      <button type="button" [class]="'level-' + entry.level" (click)="goTo(entry.id)">
+        {{ entry.text }}
+      </button>
+      }
+    </nav>
+    }
+  </aside>
+  }
+</div>
