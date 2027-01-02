@@ -3,8 +3,15 @@ category: session
 campaign: "[[Die Asche von Dornbach]]"
 number: 2
 played_on: 2026-10-31
-npcs: ["[[Elsa Brandt]]", "[[Harbin Oster]]", "[[Dimly Eisenhand]]"]
-locations: ["[[Haus des Dorfvorstehers]]", "[[Dornbach]]"]
+npcs:
+  - "[[Elsa Brandt]]"
+  - "[[Harbin Oster]]"
+  - "[[Dimly Eisenhand]]"
+locations:
+  - "[[Haus des Dorfvorstehers]]"
+  - "[[Dornbach]]"
+status: played
+summary: Der Mord am Dorfvorsteher
 ---
 # Session 02 – Der tote Dorfvorsteher
 

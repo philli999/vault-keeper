@@ -8,10 +8,12 @@ import org.junit.jupiter.params.provider.CsvSource;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
+import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
 
 class DemoVaultTest {
 
@@ -29,7 +31,7 @@ class DemoVaultTest {
 
     @Test
     void liestAlleNotizenAusserhalbDesKompendiums() {
-        assertThat(notes).hasSize(28);
+        assertThat(notes).hasSize(34);
         assertThat(notes).extracting(ParsedNote::path)
                 .noneMatch(path -> path.startsWith("z_compendium/"));
     }
@@ -89,20 +91,121 @@ class DemoVaultTest {
 
     @Test
     void dieAscheVonDornbach() {
-        var kampagne = note("Kampagnen/Die Asche von Dornbach.md");
+        var kampagne = note("Kampagnen/Die Asche von Dornbach/Die Asche von Dornbach.md");
 
         assertThat(kampagne.category()).isEqualTo("campaign");
         assertThat(kampagne.frontmatter()).containsEntry("status", "active");
-        assertThat(kampagne.links()).isEmpty();
+        // cards ist kein Link-Feld: Die Links darin liest erst der CampaignService
+        assertThat(kampagne.links()).extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(tuple("Die Alte Mine", "module"));
+        assertThat(kampagne.frontmatter().get("cards")).asInstanceOf(LIST).hasSize(2);
         assertThat(kampagne.issues()).isEmpty();
     }
 
     @Test
-    void sessionsGehoerenZurKampagne() {
-        var kampagne = new BacklinkIndex(notes, resolver).sources("Kampagnen/Die Asche von Dornbach.md");
+    void kartenDerKampagneZeigenAufVorhandeneNotizen() {
+        var kampagne = note("Kampagnen/Die Asche von Dornbach/Die Asche von Dornbach.md");
+        List<?> cards = (List<?>) kampagne.frontmatter().get("cards");
+
+        assertThat(cards).allSatisfy(card -> {
+            String link = (String) ((Map<?, ?>) card).get("link");
+            String target = link.substring(2, link.length() - 2);      // ohne [[ und ]]
+            assertThat(resolver.resolve(kampagne.path(), new WikiLink(target, null, null, "cards")).targetPath())
+                    .as("Ziel der Karte %s", link)
+                    .isNotNull();
+        });
+    }
+
+    @Test
+    void kampagneWirdVonSessionsCharakterenUndKapitelVerlinkt() {
+        var kampagne = new BacklinkIndex(notes, resolver).sources("Kampagnen/Die Asche von Dornbach/Die Asche von Dornbach.md");
 
         assertThat(kampagne).containsExactly(
+                "Kampagnen/Die Asche von Dornbach/Charaktere/Brom.md",
+                "Kampagnen/Die Asche von Dornbach/Charaktere/Lysa.md",
+                "Kampagnen/Die Asche von Dornbach/Kapitel 2 - In der Mine (Asche).md",
                 "Sessions/Session 01.md", "Sessions/Session 02.md", "Sessions/Session 03.md");
+    }
+
+    @Test
+    void dieAlteMine() {
+        var abenteuer = note("Abenteuer/Die Alte Mine/Die Alte Mine.md");
+
+        assertThat(abenteuer.category()).isEqualTo("adventure");
+        assertThat(abenteuer.frontmatter()).containsEntry("level_range", "1-3");
+        assertThat(abenteuer.links()).isEmpty();
+        assertThat(abenteuer.issues()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', textBlock = """
+            Abenteuer/Die Alte Mine/Kapitel 1 - Ankunft.md     ; 1
+            Abenteuer/Die Alte Mine/Kapitel 2 - In der Mine.md ; 2
+            """)
+    void kapitelDesAbenteuers(String path, int order) {
+        var kapitel = note(path);
+
+        assertThat(kapitel.category()).isEqualTo("chapter");
+        assertThat(kapitel.frontmatter()).containsEntry("order", order);
+        assertThat(kapitel.links()).extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(tuple("Die Alte Mine", "adventure"));
+        assertThat(kapitel.issues()).isEmpty();
+    }
+
+    @Test
+    void angepasstesKapitelDerKampagne() {
+        var kopie = note("Kampagnen/Die Asche von Dornbach/Kapitel 2 - In der Mine (Asche).md");
+
+        assertThat(kopie.category()).isEqualTo("chapter");
+        assertThat(kopie.frontmatter()).containsEntry("order", 2);
+        assertThat(kopie.links()).extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(
+                        tuple("Die Alte Mine", "adventure"),
+                        tuple("Kapitel 2 - In der Mine", "based_on"),
+                        tuple("Die Asche von Dornbach", "campaign"));
+        assertThat(kopie.issues()).isEmpty();
+    }
+
+    @Test
+    void brom() {
+        var brom = note("Kampagnen/Die Asche von Dornbach/Charaktere/Brom.md");
+
+        assertThat(brom.category()).isEqualTo("pc");
+        assertThat(brom.links()).extracting(WikiLink::target, WikiLink::field)
+                .containsExactly(tuple("Die Asche von Dornbach", "campaign"));
+        assertThat(brom.frontmatter())
+                .containsEntry("player", "Anna")
+                .containsEntry("class", "Kämpfer")
+                .containsEntry("level", 3)
+                .containsEntry("passive_perception", 13)
+                .containsEntry("status", "active");
+        assertThat(brom.issues()).isEmpty();
+    }
+
+    @Test
+    void lysaSpieltNichtMehrMit() {
+        var lysa = note("Kampagnen/Die Asche von Dornbach/Charaktere/Lysa.md");
+
+        assertThat(lysa.category()).isEqualTo("pc");
+        assertThat(lysa.frontmatter())
+                .containsEntry("player", "Ben")
+                .containsEntry("status", "retired");
+        assertThat(lysa.issues()).isEmpty();
+    }
+
+    /**
+     * Die Links zwischen Kampagne, Abenteuer und Kapiteln, auf die sich die Kampagnen-API verlässt.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', textBlock = """
+            Kampagnen/Die Asche von Dornbach/Die Asche von Dornbach.md              ; Die Alte Mine           ; Abenteuer/Die Alte Mine/Die Alte Mine.md
+            Kampagnen/Die Asche von Dornbach/Kapitel 2 - In der Mine (Asche).md     ; Kapitel 2 - In der Mine ; Abenteuer/Die Alte Mine/Kapitel 2 - In der Mine.md
+            Kampagnen/Die Asche von Dornbach/Kapitel 2 - In der Mine (Asche).md     ; Die Asche von Dornbach  ; Kampagnen/Die Asche von Dornbach/Die Asche von Dornbach.md
+            Kampagnen/Die Asche von Dornbach/Charaktere/Brom.md                     ; Die Asche von Dornbach  ; Kampagnen/Die Asche von Dornbach/Die Asche von Dornbach.md
+            Abenteuer/Die Alte Mine/Kapitel 1 - Ankunft.md ; Die Alte Mine     ; Abenteuer/Die Alte Mine/Die Alte Mine.md
+            """)
+    void loestDieLinksDerKampagneAuf(String source, String target, String expectedPath) {
+        loestDiePfeileAusDenErwartungenAuf(source, target, expectedPath);
     }
 
     @Test

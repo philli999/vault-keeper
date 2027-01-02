@@ -23,7 +23,7 @@ class NoteQueryServiceTest {
 
     @Test
     void listsAllNotesWithoutFilter() {
-        assertThat(service.list(null, null)).hasSize(28);
+        assertThat(service.list(null, null)).hasSize(34);
     }
 
     @Test
@@ -88,7 +88,7 @@ class NoteQueryServiceTest {
         assertThat(service.search("Dornbach"))
                 .extracting(SearchHit::path)
                 .elements(0, 1)
-                .containsExactlyInAnyOrder("Orte/Dornbach.md", "Kampagnen/Die Asche von Dornbach.md");
+                .containsExactlyInAnyOrder("Orte/Dornbach.md", "Kampagnen/Die Asche von Dornbach/Die Asche von Dornbach.md");
     }
 
     @Test

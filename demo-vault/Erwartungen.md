@@ -14,13 +14,20 @@ Für jede Notiz steht hier, was der Parser herauslesen soll. In Modul 2 wird jed
 - **Kategorie** übernimmt den Wert aus `category`, auch einen unbekannten. Sie ist leer, wenn `category` fehlt oder die Frontmatter ungültig ist.
 - Der Ordner `z_compendium` wird nicht eingelesen und taucht in der Tabelle nicht auf. Links auf Notizen darin sind unaufgelöst.
 - **Fehler / Warnungen:** Fehler bei ungültigem YAML. Warnungen bei fehlender `category` trotz Frontmatter, unbekannter Kategorie, einem Link-Feld, das keinen Link enthält, einem fehlenden Pflichtfeld der Kategorie und einem `name`, der bei `statblock: true` nicht zur Notiz passt. Kampfwerte (`ac`, `hp`, `cr`) stehen nicht in dieser Tabelle, sie werden in Modul 2 eigens getestet.
+- `cards` ist kein Link-Feld. Die Links in den Karten einer Kampagne stehen nicht in der Tabelle, sie liest erst die Kampagnen-API. Jede Karte muss aber auf eine vorhandene Notiz zeigen.
 - `–` heißt: nichts.
 
 ## Tabelle
 
 | Datei | Kategorie | Ausgehende Links | Tags | Fehler / Warnungen |
 | --- | --- | --- | --- | --- |
-| `Kampagnen/Die Asche von Dornbach.md` | campaign | – | – | – |
+| `Kampagnen/Die Asche von Dornbach/Die Asche von Dornbach.md` | campaign | Die Alte Mine (module) | – | – |
+| `Kampagnen/Die Asche von Dornbach/Charaktere/Brom.md` | pc | Die Asche von Dornbach (campaign) | – | – |
+| `Kampagnen/Die Asche von Dornbach/Charaktere/Lysa.md` | pc | Die Asche von Dornbach (campaign) | – | – |
+| `Kampagnen/Die Asche von Dornbach/Kapitel 2 - In der Mine (Asche).md` | chapter | Die Alte Mine (adventure), Kapitel 2 - In der Mine (based_on), Die Asche von Dornbach (campaign) | – | – |
+| `Abenteuer/Die Alte Mine/Die Alte Mine.md` | adventure | – | – | – |
+| `Abenteuer/Die Alte Mine/Kapitel 1 - Ankunft.md` | chapter | Die Alte Mine (adventure) | – | – |
+| `Abenteuer/Die Alte Mine/Kapitel 2 - In der Mine.md` | chapter | Die Alte Mine (adventure) | – | – |
 | `NPCs/Dimly Eisenhand.md` | npc | Kalibrum, Aschewald | händler | Warnung: `location` ist kein Link |
 | `NPCs/Elsa Brandt.md` | npc | Die Stadtwache (faction), Dornbach (location), Harbin Oster | – | – |
 | `NPCs/Harbin Oster.md` | npc | Schlüssel zur Mine (items), Haus des Dorfvorstehers | mysterium | – |
